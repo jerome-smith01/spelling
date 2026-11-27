@@ -58,7 +58,8 @@ Three buttons (also on the keyboard): normal, slow (syllable by syllable), both 
 * **Phones** (< 600px wide): bottom dock in practice, inline in the quiz. Key dimensions and row separation mimic mobile keyboard standards (Gboard): keys use `--vkb-key-h: clamp(2.75rem, 6.5vh, 3rem)` for balanced width-to-height proportions (~0.70 aspect ratio), and vertical row separation is controlled by `--vkb-row-gap: clamp(10px, 2.6vw, 12px)`. Letters display lowercase by default and dynamically toggle to uppercase when the Shift key is active (`aria-pressed`).
 * **Tablets** (≥ 600px): `KeyboardFrame` docks the keyboard at the bottom, centered, `width: calc(100% - 1rem)` capped at `max-width: 52rem`. Key height, font and gaps scale with the keyboard's own width using container units (`container-type: inline-size` on `.vkb`, `cqw` in `.kb-frame` rules, with vertical row gap scaling from `--vkb-row-gap`) so it stays proportional. There is no move, resize or pin control.
 * The frame publishes its measured height as the CSS variable `--kb-h` on `<html>`; `.deck-has-dock` and `.quiz-immersive` use it for bottom padding (falling back to the old fixed value when unset), so the page never sits under the keyboard.
-* Pointer-down on keyboard controls must not steal focus from the letter blanks.
+* Pointer-down on keyboard controls must not steal focus from the letter blanks (`VirtualKeyboard` cancels `mousedown`).
+* **Tap to move the cursor (quiz):** the quiz input is not read-only on touch (`inputMode="none"` keeps the device keyboard away), so the cursor shows and tapping in the word moves it. `caretRef` follows `onSelect`/`onClick`/`onChange`; the on-screen keyboard's letters and Delete work at the cursor, not the end of the word.
 
 ## 8. Tests
 
