@@ -131,7 +131,7 @@ export default function WordCard({
       press: (c) => {
         const idx = activeBlank();
         if (idx === undefined) return;
-        handleInputChange(idx, c.toLowerCase().slice(0, 1));
+        handleInputChange(idx, String(c).slice(0, 1));
         const next = hiddenSequence[hiddenSequence.indexOf(idx) + 1];
         if (next !== undefined) focusBlank(next);
       },

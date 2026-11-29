@@ -41,6 +41,7 @@ Managed by [`src/hooks/useHiding.js`](../../src/hooks/useHiding.js):
 
 ## 3. Interactive Letter Navigation & Focus Protocol
 Implemented across [`LetterInput.jsx`](../../src/components/LetterInput.jsx) and [`SyllableBlock.jsx`](../../src/components/SyllableBlock.jsx):
+* **Capital letters:** A student may type capitals (physical keyboard or the on-screen Shift key). The box shows the letter as typed; checking and the saved attempts ignore case (`letter` and `typed` are stored lowercase).
 * **Auto-Advance:** When a valid alphabetical character is typed, the component immediately shifts focus to the next hidden letter in the word's linear hidden sequence.
 * **Smart Backspace:** When backspace is pressed inside an empty input box, focus immediately jumps to the previous hidden input *and* deletes its character.
 * **Mobile Keyboard Protection:** Enforces `autoCapitalize="none"`, `autoCorrect="off"`, `spellCheck="false"`.

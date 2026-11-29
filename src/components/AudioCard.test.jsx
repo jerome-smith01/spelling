@@ -44,6 +44,18 @@ describe('Level 5: quiz from audio', () => {
     expect(screen.queryByText('kitten')).not.toBeInTheDocument();
   });
 
+  it('accepts capital letters and grades them the same as lowercase', async () => {
+    const user = userEvent.setup();
+    const onAttempts = vi.fn();
+    render(<Harness onAttempts={onAttempts} />);
+    const input = screen.getByLabelText('Type the word you heard');
+    await user.type(input, 'KitTen');
+    expect(input).toHaveValue('KitTen');
+    await user.click(screen.getByRole('button', { name: 'Check your spelling' }));
+    await screen.findByText('Progress History');
+    expect(onAttempts.mock.calls[0][1].every(a => a.correct === 1)).toBe(true);
+  });
+
   it('Check waits for something to be typed, then grades the whole word', async () => {
     const user = userEvent.setup();
     const onAttempts = vi.fn();

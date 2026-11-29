@@ -28,10 +28,10 @@ export default function LetterInput({
   const handleChange = (e) => {
     const raw = e.target.value;
     // Take the newest character typed
-    const char = raw.slice(-1).toLowerCase();
+    const char = raw.slice(-1);
 
-    // Only allow letters and apostrophe (for contractions)
-    if (char && !/^[a-z']$/.test(char)) {
+    // Only allow letters (either case) and apostrophe (for contractions)
+    if (char && !/^[a-zA-Z']$/.test(char)) {
       return;
     }
 

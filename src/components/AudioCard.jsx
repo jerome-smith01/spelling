@@ -28,7 +28,8 @@ export default function AudioCard({
   }, [autoFocus, touchKeyboard]);
 
   const check = () => {
-    const typed = textRef.current.trim().toLowerCase();
+    const shown = textRef.current.trim(); // as typed, capitals kept for display
+    const typed = shown.toLowerCase();    // grading and analytics ignore case
     if (!typed) return;
     const answer = word.word;
     const { matched, pct } = alignSpelling(typed, answer);
@@ -36,7 +37,7 @@ export default function AudioCard({
     const typedByIndex = {};
     matched.forEach((ok, i) => {
       results[i] = ok ? 'correct' : 'incorrect';
-      if (!ok && typed[i]) typedByIndex[i] = typed[i];
+      if (!ok && shown[i]) typedByIndex[i] = shown[i];
     });
     onAttempts?.(answer, matched.map((ok, i) => ({
       letter: answer[i], position: i, correct: ok ? 1 : 0, typed: ok ? answer[i] : (typed[i] || '')
@@ -46,7 +47,7 @@ export default function AudioCard({
 
   if (keyboardRef) {
     keyboardRef.current = {
-      press: (c) => update(textRef.current + String(c).toLowerCase().slice(0, 1)),
+      press: (c) => update(textRef.current + String(c).slice(0, 1)),
       backspace: () => update(textRef.current.slice(0, -1)),
       check
     };
