@@ -29,6 +29,7 @@ export default function WordCard({
   canBack = false,
   autoPlay,
   defaultSpeed,
+  caseSensitive = false,
   onAutoPlayChange
 }) {
   const [userInputs, setUserInputs] = useState({});
@@ -102,10 +103,11 @@ export default function WordCard({
     const letters = word.syllables.flat();
 
     for (const idx of hiddenSequence) {
-      const typed = (userInputs[idx] || '').trim().toLowerCase();
+      const entered = (userInputs[idx] || '').trim();
       const actual = letters[idx]?.char.toLowerCase();
+      const typed = entered.toLowerCase(); // saved attempts are always lowercase
 
-      const isCorrect = Boolean(typed) && typed === actual;
+      const isCorrect = Boolean(typed) && (caseSensitive ? entered === actual : typed === actual);
       results[idx] = isCorrect ? 'correct' : 'incorrect';
       if (!isCorrect) allCorrect = false;
       attempts.push({ letter: actual, position: idx, correct: isCorrect ? 1 : 0, typed: typed.slice(0, 1) });

@@ -84,7 +84,15 @@ describe('DeckSettings grading bar', () => {
   it('restores both thresholds to their defaults in one click', () => {
     const { setPrefs } = setup({ prefs: { ...DEFAULT_PREFS, advancePct: 80, dropPct: 40 } });
     fireEvent.click(screen.getByRole('button', { name: 'Restore grading to defaults' }));
-    expect(setPrefs).toHaveBeenCalledWith({ advancePct: 100, dropPct: 60 });
+    expect(setPrefs).toHaveBeenCalledWith({ advancePct: DEFAULT_PREFS.advancePct, dropPct: DEFAULT_PREFS.dropPct });
+  });
+
+  it('has a switch for counting capital letters as wrong, off by default', () => {
+    const { setPrefs } = setup();
+    const sw = screen.getByRole('switch', { name: 'Capital letters count as wrong' });
+    expect(sw).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(sw);
+    expect(setPrefs).toHaveBeenCalledWith({ caseSensitive: true });
   });
 
   it('explains the handles behind a ? button', () => {

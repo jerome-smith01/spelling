@@ -13,7 +13,7 @@ import { alignSpelling } from '../utils/schedule';
 export default function AudioCard({
   word, onSpeak, onSpeakSyllables, onSpeakBoth, activePlayback, onAttempts, onResult,
   autoFocus = false, keyboardRef = null, onCanCheck, onBack, onSkip, canBack = false,
-  autoPlay, onAutoPlayChange, touchKeyboard = false
+  autoPlay, onAutoPlayChange, touchKeyboard = false, caseSensitive = false
 }) {
   const [text, setText] = useState('');
   const textRef = useRef('');
@@ -32,7 +32,7 @@ export default function AudioCard({
     const typed = shown.toLowerCase();    // grading and analytics ignore case
     if (!typed) return;
     const answer = word.word;
-    const { matched, pct } = alignSpelling(typed, answer);
+    const { matched, pct } = alignSpelling(shown, answer, { caseSensitive });
     const results = {};
     const typedByIndex = {};
     matched.forEach((ok, i) => {

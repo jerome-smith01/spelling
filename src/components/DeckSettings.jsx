@@ -169,6 +169,13 @@ export default function DeckSettings({ prefs, setPrefs, testDate, setTestDate, o
             </select>
           </label>
           <GradingBar advancePct={prefs.advancePct} dropPct={prefs.dropPct} onChange={setPrefs} />
+          <div className="settings-field settings-field-wide">
+            <span className="autoplay-toggle">
+              <span aria-hidden="true">Capital letters count as wrong</span>
+              <button type="button" role="switch" className="switch" aria-checked={!!prefs.caseSensitive}
+                aria-label="Capital letters count as wrong" onClick={() => setPrefs({ caseSensitive: !prefs.caseSensitive })} />
+            </span>
+          </div>
         </div>
       </section>
 

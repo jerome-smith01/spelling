@@ -7,10 +7,9 @@ import ProgressBars, { computeTrendColors } from './ProgressBars';
 import StageBall from './StageBall';
 
 // ---------------------------------------------------------------------------
-// computeTrendColors — uses look-forward comparison.
-// history[i].level is the stage *before* attempt i was graded.
-// The direction for entry i is determined by comparing attempts[i+1].level
-// (or currentLevel for the last entry) against attempts[i].level.
+// computeTrendColors — colors follow each attempt's score, not level changes:
+// 100% is green; a miss is yellow, and a second miss in a row (or more) is red.
+// A perfect attempt resets the streak.
 // ---------------------------------------------------------------------------
 describe('computeTrendColors', () => {
   it('returns an empty array when attempts is empty', () => {
@@ -27,9 +26,9 @@ describe('computeTrendColors', () => {
     expect(computeTrendColors([{ pct: 50, level: 2 }], 1)).toEqual(['var(--progress-drop-1)']);
   });
 
-  it('shows green for a single entry when currentLevel equals (same, no drop)', () => {
-    // Attempted at level 2, still at level 2
-    expect(computeTrendColors([{ pct: 80, level: 2 }], 2)).toEqual(['var(--progress-increase)']);
+  it('shows yellow for a single imperfect entry even when the level did not change', () => {
+    // 80% at level 2, still at level 2: a miss is a miss
+    expect(computeTrendColors([{ pct: 80, level: 2 }], 2)).toEqual(['var(--progress-drop-1)']);
   });
 
   it('shows green for a single entry when currentLevel is unknown', () => {
@@ -92,33 +91,30 @@ describe('computeTrendColors', () => {
     ]);
   });
 
-  it('same level between entries resets drop streak', () => {
-    // entry0: lv3, next=lv2 → 1st drop → yellow
-    // entry1: lv2, next=lv2 (same) → neutral → green (streak reset)
-    // entry2: lv2, currentLevel=lv1 → 1st drop → yellow (not red, streak was reset)
+  it('only a perfect attempt resets the miss streak', () => {
+    // miss, miss, perfect, miss: yellow, red, green, yellow (streak restarted)
     const attempts = [
       { pct: 50, level: 3 },
       { pct: 80, level: 2 },
-      { pct: 50, level: 2 },
+      { pct: 100, level: 2 },
+      { pct: 50, level: 3 },
     ];
-    expect(computeTrendColors(attempts, 1)).toEqual([
+    expect(computeTrendColors(attempts, 2)).toEqual([
       'var(--progress-drop-1)',
+      'var(--progress-drop-2)',
       'var(--progress-increase)',
       'var(--progress-drop-1)',
     ]);
   });
 
-  it('correctly shows green for a misspell that did not cause a level change (first attempt at lv1)', () => {
-    // User misspelled at level 1 — can't drop below 1, so still at 1.
-    // entry0: lv1, next=lv1 (stay) → neutral → green
-    // entry1: lv1, currentLevel=1 → neutral → green
+  it('shows yellow for a misspell that did not change the level (first miss after a pass)', () => {
     const attempts = [
       { pct: 100, level: 1 },
       { pct: 40, level: 1 },
     ];
     expect(computeTrendColors(attempts, 1)).toEqual([
       'var(--progress-increase)',
-      'var(--progress-increase)',
+      'var(--progress-drop-1)',
     ]);
   });
 });

@@ -53,11 +53,16 @@ describe('level ladder migration', () => {
 });
 
 describe('outcomeFor', () => {
-  it('uses 100 / 60 thresholds', () => {
+  it('by default any miss drops (100 / 100)', () => {
     expect(outcomeFor(100)).toBe('advance');
-    expect(outcomeFor(99)).toBe('stay');
-    expect(outcomeFor(60)).toBe('stay');
-    expect(outcomeFor(59)).toBe('drop');
+    expect(outcomeFor(99)).toBe('drop');
+  });
+  it('uses the saved 100 / 60 thresholds when set', () => {
+    const prefs = { ...DEFAULT_PREFS, advancePct: 100, dropPct: 60 };
+    expect(outcomeFor(100, prefs)).toBe('advance');
+    expect(outcomeFor(99, prefs)).toBe('stay');
+    expect(outcomeFor(60, prefs)).toBe('stay');
+    expect(outcomeFor(59, prefs)).toBe('drop');
   });
 });
 
@@ -66,6 +71,21 @@ describe('alignSpelling', () => {
   it('tolerates one dropped letter', () => expect(alignSpelling('prety', 'pretty').pct).toBe(83));
   it('penalizes extra letters', () => expect(alignSpelling('prettyy', 'pretty').pct).toBe(86));
   it('handles empty input', () => expect(alignSpelling('', 'pretty').pct).toBe(0));
+  it('ignores capital letters by default', () => expect(alignSpelling('PreTTy', 'pretty').pct).toBe(100));
+  it('counts a capital as a mistake when case-sensitive', () => {
+    const r = alignSpelling('PreTTy', 'pretty', { caseSensitive: true });
+    expect(r.pct).toBe(50);
+    expect(r.matched).toEqual([false, true, true, false, false, true]);
+  });
+});
+
+describe('alignCells case-sensitivity', () => {
+  it('marks a capital as a swapped letter only when case-sensitive', () => {
+    expect(alignCells('Cat', 'cat').map(c => c.kind)).toEqual(['ok', 'ok', 'ok']);
+    const strict = alignCells('Cat', 'cat', { caseSensitive: true });
+    expect(strict.map(c => c.kind)).toEqual(['extra', 'ok', 'ok']);
+    expect(strict[0]).toMatchObject({ ch: 'C', ans: 'c' });
+  });
 });
 
 describe('gapAfterPass (Mon-Sat practice, Sunday test)', () => {
@@ -112,8 +132,9 @@ describe('applyResult', () => {
     for (let i = 0; i < 12; i++) p = applyResult(p, 'kitten', 80, ctx).progress;
     const h = p.words.kitten.history;
     expect(h).toHaveLength(10);
-    expect(h[0]).toEqual({ pct: 80, level: 1 });
-    expect(applyResult(empty, 'kitten', 100, ctx).progress.words.kitten.history).toEqual([{ pct: 100, level: 1 }]);
+    // With the default 100 / 100 grading each 80% drops the word, so it sits at level 0 after the first miss
+    expect(h[0]).toEqual({ pct: 80, level: 0, nextLevel: 0 });
+    expect(applyResult(empty, 'kitten', 100, ctx).progress.words.kitten.history).toEqual([{ pct: 100, level: 1, nextLevel: 2 }]);
   });
 
   it('a miss drops a level and requeues; the retry climbs back', () => {
@@ -128,8 +149,8 @@ describe('applyResult', () => {
     expect(r.progress.words.kitten.level).toBe(2);
   });
 
-  it('partial credit stays and requeues', () => {
-    const r = applyResult(empty, 'kitten', 80, ctx);
+  it('partial credit stays and requeues when the drop threshold is lowered to 60', () => {
+    const r = applyResult(empty, 'kitten', 80, { ...ctx, prefs: { ...DEFAULT_PREFS, dropPct: 60 } });
     expect(r.outcome).toBe('stay');
     expect(r.requeue).toBe(true);
     expect(r.progress.words.kitten.level).toBe(1);

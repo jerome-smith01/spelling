@@ -255,6 +255,7 @@ export default function WordCardDeck({
           keyboardHidden={keyboardHidden}
           storageKey={quizStorageKey}
           historyFor={(w) => progress.words[w]?.history || []}
+          caseSensitive={!!schedule.prefs.caseSensitive}
         />
       </div>
     );
@@ -399,6 +400,7 @@ export default function WordCardDeck({
                 autoPlay={schedule.prefs.autoSpeak !== false}
                 onAutoPlayChange={(v) => schedule.setPrefs({ autoSpeak: v })}
                 touchKeyboard={coarse}
+                caseSensitive={!!schedule.prefs.caseSensitive}
               />
             ) : (
             <WordCard
@@ -416,6 +418,7 @@ export default function WordCardDeck({
               deckMode
               autoPlay={schedule.prefs.autoSpeak !== false}
               defaultSpeed={speed}
+              caseSensitive={!!schedule.prefs.caseSensitive}
               onAutoPlayChange={(v) => schedule.setPrefs({ autoSpeak: v })}
               autoFocus
               keyboardRef={kbRef}

@@ -19,7 +19,8 @@ export const MAX_LEVEL = LEVELS.length;
 // Most recent graded attempts kept per word (for the card's Progress bars)
 export const HISTORY_LIMIT = 10;
 export const LEVEL_SCHEME = 2; // 1 = the old ladder (1 in 2 ... none); 2 = pick, 1 in 2/3/4, audio quiz
-export const DEFAULT_PREFS = { startLevel: 1, advancePct: 100, dropPct: 100, autoSpeak: true, levelScheme: LEVEL_SCHEME };
+// caseSensitive: false = capital letters are accepted as the same letter; true = a capital where a lowercase letter belongs is a mistake
+export const DEFAULT_PREFS = { startLevel: 1, advancePct: 100, dropPct: 100, autoSpeak: true, caseSensitive: false, levelScheme: LEVEL_SCHEME };
 
 // Old level n is new level n + 1; the old "no letters" level (5) stays the last one
 const shiftLevel = (lv) => Math.min(5, Math.max(1, Math.round(Number(lv) || 1)) + 1);
@@ -89,13 +90,16 @@ export function outcomeFor(pct, prefs = DEFAULT_PREFS) {
   return 'stay';
 }
 
+// Letters are compared as lowercase unless the setting counts capitals as different letters
+const fold = (str, caseSensitive) => (caseSensitive ? str : str.toLowerCase());
+
 /**
  * Align typed text to the answer (LCS). Returns which answer letters were matched
  * and a score = matched / max(answer length, typed length), so extra letters cost too.
  */
-export function alignSpelling(typed, answer) {
-  const t = (typed || '').trim().toLowerCase();
-  const a = answer.toLowerCase();
+export function alignSpelling(typed, answer, { caseSensitive = false } = {}) {
+  const t = fold((typed || '').trim(), caseSensitive);
+  const a = fold(answer, caseSensitive);
   const dp = Array.from({ length: a.length + 1 }, () => new Array(t.length + 1).fill(0));
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= t.length; j++) {
@@ -119,11 +123,11 @@ export function alignSpelling(typed, answer) {
  * The student's spelling lined up against the answer, in reading order: each cell is a typed
  * letter that is right ('ok') or wrong/extra ('extra'), or a letter they left out ('missing').
  */
-export function alignCells(typed, answer) {
+export function alignCells(typed, answer, { caseSensitive = false } = {}) {
   const t = (typed || '').trim();
   const a = answer;
-  const tl = t.toLowerCase();
-  const al = a.toLowerCase();
+  const tl = fold(t, caseSensitive);
+  const al = fold(a, caseSensitive);
   // Edit distance, so a wrong letter counts as a swap for the letter it replaced
   const dp = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: t.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
   for (let i = 1; i <= a.length; i++) {

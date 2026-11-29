@@ -56,6 +56,19 @@ describe('Level 5: quiz from audio', () => {
     expect(onAttempts.mock.calls[0][1].every(a => a.correct === 1)).toBe(true);
   });
 
+  it('counts capitals as mistakes when the setting is on', async () => {
+    localStorage.setItem('spelling_tutor_deck_prefs_v1', JSON.stringify({ caseSensitive: true }));
+    const user = userEvent.setup();
+    const onAttempts = vi.fn();
+    render(<Harness onAttempts={onAttempts} />);
+    await user.type(screen.getByLabelText('Type the word you heard'), 'Kitten');
+    await user.click(screen.getByRole('button', { name: 'Check your spelling' }));
+    await screen.findByText('Progress History');
+    const attempts = onAttempts.mock.calls[0][1];
+    expect(attempts.map(a => a.correct)).toEqual([0, 1, 1, 1, 1, 1]);
+    expect(attempts[0].typed).toBe('k'); // saved attempts stay lowercase
+  });
+
   it('Check waits for something to be typed, then grades the whole word', async () => {
     const user = userEvent.setup();
     const onAttempts = vi.fn();

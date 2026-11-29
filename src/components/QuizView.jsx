@@ -63,7 +63,7 @@ const loadSpeed = () => {
  * Quiz mode: the word is spoken, nothing is shown, the student types it.
  * 100% tests the word out (mastered). A miss changes nothing.
  */
-export default function QuizView({ words, isMastered = () => false, onSpeak, onSpeakSyllables, onSpeakBoth, onAttempts, commitQuiz, onExit, keyboardHidden = false, storageKey = null, historyFor = () => [] }) {
+export default function QuizView({ words, isMastered = () => false, onSpeak, onSpeakSyllables, onSpeakBoth, onAttempts, commitQuiz, onExit, keyboardHidden = false, storageKey = null, historyFor = () => [], caseSensitive = false }) {
   const [saved] = useState(() => loadSaved(storageKey, words));
   const [order, setOrder] = useState(() => saved?.order ?? shuffle(words.filter(w => !isMastered(w.word)))); // fixed for each round
   const [idx, setIdx] = useState(saved?.idx ?? 0);
@@ -142,7 +142,7 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
 
   // Tell the gate when a result is on screen (also when one is restored after a refresh)
   useEffect(() => {
-    if (result && word) gate.show({ word: word.word, correct: result.pct >= 100, cells: cellsFromSpelling(result.typed, word.word) });
+    if (result && word) gate.show({ word: word.word, correct: result.pct >= 100, cells: cellsFromSpelling(result.typed, word.word, { caseSensitive }) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
@@ -206,8 +206,8 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
 
   const submit = () => {
     if (!text.trim() || result) return;
-    const { matched, typedMatched, pct } = alignSpelling(text, word.word);
-    const cells = alignCells(text, word.word);
+    const { matched, typedMatched, pct } = alignSpelling(text, word.word, { caseSensitive });
+    const cells = alignCells(text, word.word, { caseSensitive });
     const typed = text.trim().toLowerCase();
     onAttempts?.(word.word, matched.map((ok, i) => ({
       letter: word.word[i], position: i, correct: ok ? 1 : 0, typed: ok ? word.word[i] : (typed[i] || '')

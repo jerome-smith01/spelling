@@ -50,10 +50,10 @@ describe('seedRemoteStages', () => {
 });
 
 describe('a stage is passed at 100% when it is assigned', () => {
-  it('80% advances with the saved threshold of 60, but not when strict (the hook sets advancePct 100)', () => {
+  it('80% advances with the saved threshold of 60, but not when strict (the hook sets advancePct 100, drop at 60 stays)', () => {
     const lenient = applyResult(empty(), 'cat', 80, { prefs: { ...DEFAULT_PREFS, advancePct: 60 }, today: TODAY });
     expect(lenient.outcome).toBe('advance');
-    const strict = applyResult(empty(), 'cat', 80, { prefs: { ...DEFAULT_PREFS, advancePct: 100 }, today: TODAY });
+    const strict = applyResult(empty(), 'cat', 80, { prefs: { ...DEFAULT_PREFS, advancePct: 100, dropPct: 60 }, today: TODAY });
     expect(strict.outcome).toBe('stay');
     expect(strict.progress.words.cat.level).toBe(1);
   });
