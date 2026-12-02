@@ -20,6 +20,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
     "@vitejs/plugin-react": "^4.3.4",
+    "cmu-pronouncing-dictionary": "^3.0.0",
     "jsdom": "^29.1.1",
     "vite": "^6.2.0",
     "vite-plugin-pwa": "^0.21.1",

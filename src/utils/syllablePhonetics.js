@@ -14,6 +14,9 @@
  *      When present, overrides auto-rules for that specific word.
  */
 
+import { lookupSounds } from './pronDictionary';
+import { respellIrregularSyllables } from './phonemeRespell';
+
 /**
  * Auto-phonetic rules applied to individual syllable fragments.
  * Rules are tested in order; first match wins for each syllable.
@@ -91,7 +94,9 @@ const IRREGULAR_WORD_MAP = {
  * Priority:
  *   1. word.pronunciationSyllables (teacher-provided override, e.g. ["prit", "tee"])
  *   2. Built-in irregular dictionary for well-known phonetic anomalies
- *   3. Auto-phonetic rules applied to each spelling syllable
+ *   3. Pronunciation dictionary (CMUdict): syllables whose spelling doesn't predict
+ *      their sounds are respelled from the dictionary (e.g. pos-si-ble -> pahs, suh, bul)
+ *   4. Auto-phonetic rules applied to each spelling syllable
  *
  * @param {object} word - A parsed word object from useWordList
  * @returns {string[]} Array of pronunciation strings, one per syllable
@@ -116,9 +121,12 @@ export function buildPronunciationSyllables(word) {
     return IRREGULAR_WORD_MAP[normalizedWord];
   }
 
-  // Layer 3: Auto-apply phonetic rules to each spelling syllable
-  return word.syllables.map(syllableLetters => {
-    const text = syllableLetters.map(item => item.char).join('');
-    return applyPhoneticRules(text);
-  });
+  const spellings = word.syllables.map(letters => letters.map(item => item.char).join(''));
+
+  // Layer 3: dictionary respelling for the syllables the spelling doesn't predict
+  const sounds = lookupSounds(normalizedWord);
+  const fromDictionary = sounds ? respellIrregularSyllables(spellings, sounds) : null;
+
+  // Layer 4: auto-apply phonetic rules to every other syllable
+  return spellings.map((text, i) => fromDictionary?.[i] ?? applyPhoneticRules(text));
 }

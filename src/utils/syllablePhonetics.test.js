@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { applyPhoneticRules, buildPronunciationSyllables } from './syllablePhonetics';
+import { loadPronDictionary } from './pronDictionary';
 
 function wordFromSyllables(word, syllableStrings) {
   return {
@@ -42,5 +43,27 @@ describe('buildPronunciationSyllables', () => {
   it('falls back to the built-in irregular word map when no override is given', () => {
     const word = wordFromSyllables('handsome', ['hand', 'some']);
     expect(buildPronunciationSyllables(word)).toEqual(['hand', 'sum']);
+  });
+});
+
+describe('pronunciation dictionary layer', () => {
+  beforeAll(() => loadPronDictionary());
+
+  it('respells impossible from dictionary sounds', () => {
+    const word = wordFromSyllables('impossible', ['im', 'pos', 'si', 'ble']);
+    const out = buildPronunciationSyllables(word);
+    expect(out).toHaveLength(4);
+    expect(out[0]).toBe('ihm');   // "im" stays an "ih" sound, never "I'm"
+    expect(out[3]).toBe('bul');
+  });
+
+  it('respells the schwa and long-vowel syllables of about and people', () => {
+    expect(buildPronunciationSyllables(wordFromSyllables('about', ['a', 'bout']))[0]).toBe('uh');
+    expect(buildPronunciationSyllables(wordFromSyllables('people', ['peo', 'ple']))).toEqual(['pee', 'pul']);
+  });
+
+  it('leaves words the dictionary does not need to fix, and misaligned splits, to the old rules', () => {
+    expect(buildPronunciationSyllables(wordFromSyllables('puppy', ['pup', 'py']))).toEqual(['pup', 'pee']);
+    expect(buildPronunciationSyllables(wordFromSyllables('possible', ['po', 'ssi', 'ble', 'x']))).toHaveLength(4);
   });
 });
