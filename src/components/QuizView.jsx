@@ -10,6 +10,7 @@ import useReviewGate from '../hooks/useReviewGate';
 import { cellsFromSpelling } from '../utils/reviewCells';
 import SpellingResult, { cellsOf } from './SpellingResult';
 import RoundSummary from './RoundSummary';
+import FlagWordButton from './FlagWordButton';
 import useDrill from '../hooks/useDrill';
 import { TaskAltIcon, ChevronRightIcon, CloseIcon, CheckIcon } from './ActionIcons';
 import { PlayIcon, SlowPlayIcon, BothSpeedIcon } from './AudioIcons';
@@ -284,6 +285,7 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
                   <BothSpeedIcon size="1em" />
                 </button>
               )}
+              <FlagWordButton word={word.word} spoken={syl().join('-')} />
             </div>
             <input
               ref={inputRef}

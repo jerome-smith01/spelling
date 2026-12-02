@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AutoplayToggle from './AutoplayToggle';
+import FlagWordButton from './FlagWordButton';
 import { PlayIcon, SlowPlayIcon, BothSpeedIcon } from './AudioIcons';
 import { ChevronLeftIcon, ChevronRightIcon, TaskAltIcon } from './ActionIcons';
 import { buildPronunciationSyllables } from '../utils/syllablePhonetics';
@@ -79,6 +80,7 @@ export default function AudioCard({
               <BothSpeedIcon size="1em" />
             </button>
           )}
+          <FlagWordButton word={word.word} spoken={syllables().join('-')} />
         </div>
         {onAutoPlayChange && <AutoplayToggle checked={autoPlay} onChange={onAutoPlayChange} />}
       </div>

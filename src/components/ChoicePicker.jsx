@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { buildPronunciationSyllables } from '../utils/syllablePhonetics';
+import FlagWordButton from './FlagWordButton';
 import AutoplayToggle from './AutoplayToggle';
 import { ChevronLeftIcon, ChevronRightIcon, TaskAltIcon } from './ActionIcons';
 import { PlayIcon, SlowPlayIcon, BothSpeedIcon } from './AudioIcons';
@@ -69,6 +70,7 @@ export default function ChoicePicker({
               <BothSpeedIcon size="1em" />
             </button>
           )}
+          <FlagWordButton word={word.word} spoken={buildPronunciationSyllables(word).join('-')} />
         </div>
         <AutoplayToggle checked={autoPlay} onChange={onAutoPlayChange} />
       </div>

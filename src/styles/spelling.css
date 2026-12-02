@@ -77,6 +77,25 @@
   box-shadow: 0 0 0 2px var(--selected-color-bg);
 }
 
+/* Flag button + its tiny menu (report a mispronounced word or wrong syllables) */
+.flag-wrap { position: relative; display: inline-flex; }
+.flag-btn {
+  width: 1.9rem; height: 1.9rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--card-border); color: var(--muted-foreground); cursor: pointer;
+}
+.flag-btn:hover, .flag-btn[aria-expanded='true'] { color: var(--destructive, #b91c1c); border-color: currentColor; }
+.flag-menu {
+  position: absolute; top: calc(100% + 0.35rem); left: 0; z-index: 20; min-width: 10.5rem;
+  display: flex; flex-direction: column; gap: 0.25rem; padding: 0.4rem;
+  background: var(--card, #fff); border: 1px solid var(--card-border); border-radius: 0.6rem; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+}
+.flag-option {
+  min-height: 2.5rem; padding: 0 0.7rem; text-align: left; font-weight: 600; cursor: pointer;
+  background: var(--muted); border: 1px solid var(--card-border); border-radius: 0.5rem; color: var(--foreground);
+}
+.flag-option:hover:not(:disabled) { background: var(--selected-color-bg); border-color: var(--selected-color-border); }
+.flag-note { margin: 0; padding: 0.2rem 0.3rem; font-size: 0.85rem; font-weight: 600; }
+
 /* Syllable Speed Preset Dropdown */
 .speed-preset-select {
   padding: 0.35rem 0.6rem;

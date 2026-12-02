@@ -3,6 +3,7 @@ import SyllableBlock from './SyllableBlock';
 import StruggleIndicator from './StruggleIndicator';
 import AITipModal from './AITipModal';
 import AutoplayToggle from './AutoplayToggle';
+import FlagWordButton from './FlagWordButton';
 import { buildPronunciationSyllables } from '../utils/syllablePhonetics';
 import useCoarsePointer from '../hooks/useCoarsePointer';
 import { PlayIcon, SlowPlayIcon, BothSpeedIcon } from './AudioIcons';
@@ -205,6 +206,7 @@ export default function WordCard({
               <BothSpeedIcon size="1em" />
             </button>
           )}
+          <FlagWordButton word={word.word} spoken={buildPronunciationSyllables(word).join('-')} />
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
