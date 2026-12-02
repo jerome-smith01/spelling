@@ -36,6 +36,10 @@ const PHONETIC_RULES = [
   // Standalone syllable that is exactly 'y' → 'ee'  (e.g. y as prefix split)
   { pattern: /^y$/i, replacement: 'ee' },
 
+  // Standalone 'im' (im-pos-si-ble, im-por-tant) → 'ihm'. TTS reads "im" as the
+  // contraction "I'm" ("eye-m"); the respelling forces the short-i prefix sound.
+  { pattern: /^im$/i, replacement: 'ihm' },
+
   // Consonant + 'le' as a trailing syllable → consonant + 'ul'
   // e.g. "ble"→"bul", "tle"→"tul", "gle"→"gul", "kle"→"kul"
   { pattern: /([bcdfghjklmnpqrstvwxz])le$/i, replacement: '$1ul' },

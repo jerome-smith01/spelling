@@ -99,7 +99,7 @@ Managed across [`src/hooks/useSpeech.js`](../../src/hooks/useSpeech.js), [`WordC
   - Web Speech API mispronounces isolated syllable fragments (e.g. `ty` spoken alone sounds like "tuh").
   - **Layer 1 (Explicit Override):** Teachers can specify pronunciation in the word list: `pret-ty (prit-tee)` or `hand-some (han-sum)`. The phonetic breakdown is spoken by the turtle button while the spelling blocks retain standard spelling.
   - **Layer 2 (Irregular Dictionary):** Automatic phonetic translation for common irregular words (e.g. `pretty` $\rightarrow$ `['prit', 'tee']`, `handsome` $\rightarrow$ `['han', 'sum']`).
-  - **Layer 3 (Auto-Phonetic Rule Table):** Regex rules automatically correct common trailing patterns (`ty`/`py`/`ny`/`ly` $\rightarrow$ `-ee`, `tion`/`ssion`/`sion` $\rightarrow$ `shun`, `le` $\rightarrow$ `ul`, `some` $\rightarrow$ `sum`, `er` $\rightarrow$ `ur`).
+  - **Layer 3 (Auto-Phonetic Rule Table):** Regex rules automatically correct common trailing patterns (`ty`/`py`/`ny`/`ly` $\rightarrow$ `-ee`, `tion`/`ssion`/`sion` $\rightarrow$ `shun`, `le` $\rightarrow$ `ul`, `some` $\rightarrow$ `sum`, `er` $\rightarrow$ `ur`, standalone `im` $\rightarrow$ `ihm` so TTS doesn't say "I'm").
 
 
 

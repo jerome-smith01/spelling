@@ -20,6 +20,11 @@ describe('applyPhoneticRules', () => {
   it('turns consonant+le into consonant+ul', () => {
     expect(applyPhoneticRules('ble')).toBe('bul');
   });
+
+  it('respells a standalone "im" so TTS does not say "I\'m" (impossible)', () => {
+    expect(applyPhoneticRules('im')).toBe('ihm');
+    expect(applyPhoneticRules('him')).toBe('him'); // only the bare syllable changes
+  });
 });
 
 describe('buildPronunciationSyllables', () => {
