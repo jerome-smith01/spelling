@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { alignSpelling, alignCells } from '../utils/schedule';
 import { useTutorial } from '../hooks/useTutorial';
 import { QUIZ_STEPS, TUTORIAL_KEYS } from '../utils/tutorialSteps';
@@ -74,6 +74,7 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
   // The original round's scores, and the words already drilled from it (hardest 3, next 3, ...)
   const { base, drilled, apply: applyDrill } = useDrill({ base: saved?.base, drilled: saved?.drilled });
   const inputRef = useRef(null);
+  const caretRef = useRef(null); // where the next letter goes (null = end of the word)
   const [speed, setSpeedState] = useState(loadSpeed);
   const speedRef = useRef(speed);
   const chooseSpeed = (v) => {
@@ -127,12 +128,22 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
   useEffect(() => {
     if (!word) return undefined;
     const t = setTimeout(() => autoSpeak(), 350);
-    if (!showVirtualKeyboard) inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true }); // on touch too: the cursor shows, the device keyboard stays hidden (inputMode none)
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, order]);
 
+  // Put the visible cursor where the keyboard last typed or deleted
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    const at = caretRef.current;
+    if (el && at != null && document.activeElement === el && el.selectionStart !== at) {
+      try { el.setSelectionRange(at, at); } catch { /* input not selectable */ }
+    }
+  }, [text]);
+
   const next = () => {
+    caretRef.current = null;
     setResult(null);
     setText('');
     setIdx(i => i + 1);
@@ -224,6 +235,20 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
     submit();
   };
 
+  // Tapping in the word moves the cursor; the on-screen keyboard types and deletes at the cursor
+  const readCaret = (e) => { caretRef.current = e.target.selectionStart ?? e.target.value.length; };
+  const insertAtCaret = (c) => {
+    const at = Math.min(caretRef.current ?? text.length, text.length);
+    setText(text.slice(0, at) + c + text.slice(at));
+    caretRef.current = at + c.length;
+  };
+  const deleteAtCaret = () => {
+    const at = Math.min(caretRef.current ?? text.length, text.length);
+    if (at <= 0) return;
+    setText(text.slice(0, at - 1) + text.slice(at));
+    caretRef.current = at - 1;
+  };
+
   const typedWord = result?.typed || '';
   const keyboardEnter = () => { if (gate.modal) gate.keyRef.current?.enter?.(); else if (result) nextWord(); else submit(); };
 
@@ -292,12 +317,13 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
               className="quiz-input"
               data-tutorial="quiz-input"
               value={text}
-              onChange={(e) => setText(e.target.value.replace(/[^a-zA-Z' -]/g, ''))}
+              onChange={(e) => { setText(e.target.value.replace(/[^a-zA-Z' -]/g, '')); readCaret(e); }}
+              onSelect={readCaret}
+              onClick={readCaret}
               autoCapitalize="none"
               autoCorrect="off"
               autoComplete="off"
               spellCheck="false"
-              readOnly={showVirtualKeyboard}
               inputMode={showVirtualKeyboard ? 'none' : undefined}
               aria-label="Type the word you heard"
             />
@@ -309,8 +335,8 @@ export default function QuizView({ words, isMastered = () => false, onSpeak, onS
       {showVirtualKeyboard && keyboardHidden ? null : showVirtualKeyboard ? (
         <KeyboardFrame>
         <VirtualKeyboard
-          onChar={(c) => { if (gate.modal) gate.keyRef.current?.press(c); else if (!result) setText(t => t + c); }}
-          onBackspace={() => { if (!gate.modal && !result) setText(t => t.slice(0, -1)); }}
+          onChar={(c) => { if (gate.modal) gate.keyRef.current?.press(c); else if (!result) insertAtCaret(c); }}
+          onBackspace={() => { if (!gate.modal && !result) deleteAtCaret(); }}
           onEnter={keyboardEnter}
           enterDisabled={!result && !text.trim()}
           enterLabel={result ? (idx + 1 < order.length ? 'Next word' : 'See results') : 'Check'}

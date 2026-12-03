@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, screen, cleanup, within } from '@testing-library/react';
+import { render, screen, cleanup, within, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import userEvent from '@testing-library/user-event';
 import QuizView from './QuizView';
@@ -212,6 +212,23 @@ describe('QuizView', () => {
     await user.click(screen.getByRole('button', { name: 'Hear the word at normal speed, then slowly' }));
     expect(localStorage.getItem('spelling_tutor_quiz_speed_v1')).toBe('both');
     vi.useRealTimers();
+  });
+
+  it('tapping in the word moves the cursor; the on-screen keyboard types and deletes there', async () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 }); // tablet: on-screen keyboard
+    const user = userEvent.setup();
+    setup();
+    const input = screen.getByLabelText('Type the word you heard');
+    const key = (c) => within(screen.getByRole('group', { name: 'Keyboard' })).getByText(c);
+    await user.click(key('a')); await user.click(key('l')); await user.click(key('h')); await user.click(key('a'));
+    expect(input).toHaveValue('alha');
+    input.setSelectionRange(2, 2); // tap between "al" and "ha"
+    fireEvent.select(input);
+    await user.click(key('p'));
+    expect(input).toHaveValue('alpha');
+    expect(input.selectionStart).toBe(3);
+    await user.click(screen.getByRole('button', { name: 'Delete' })); // removes the "p" just typed
+    expect(input).toHaveValue('alha');
   });
 
   it('offers to retake everything when nothing was missed', async () => {

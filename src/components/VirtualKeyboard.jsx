@@ -17,7 +17,8 @@ export default function VirtualKeyboard({ onChar, onBackspace, onEnter, enterDis
   };
 
   return (
-    <div className="vkb" role="group" aria-label="Keyboard">
+    // Pressing a key must not steal focus (and the cursor) from the word being typed
+    <div className="vkb" role="group" aria-label="Keyboard" onMouseDown={(e) => e.preventDefault()}>
       {ROWS.map((row, r) => (
         <div key={row} className={`vkb-row${r === 1 ? ' vkb-row-inset' : ''}`}>
           {r === 2 && (
