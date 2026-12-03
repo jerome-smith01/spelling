@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { flagWord } from '../services/flagApi';
 import { AuthError } from '../services/apiService';
 import { FlagIcon } from './ActionIcons';
+import { hasAiSplit } from '../utils/aiSplitLog';
 
 const REASONS = [
   { id: 'mispronounced', label: 'Mispronounced' },
@@ -15,7 +16,7 @@ const voiceName = () => {
 
 /**
  * A small flag next to the audio buttons. Tap it, pick what is wrong, and the word is sent
- * to the owner's admin portal. `spoken` is what the slow voice was given (e.g. "ihm-pos-suh-bul").
+ * to the owner's admin portal. Shown only for words the AI split into syllables. `spoken` is what the slow voice was given (e.g. "ihm-pos-suh-bul").
  */
 export default function FlagWordButton({ word, spoken = '' }) {
   const [open, setOpen] = useState(false);
@@ -40,6 +41,9 @@ export default function FlagWordButton({ word, spoken = '' }) {
       setStatus(err instanceof AuthError ? 'signin' : 'error');
     }
   };
+
+  // Only words whose syllables the AI generated can be flagged
+  if (!hasAiSplit(word)) return null;
 
   return (
     <span className="flag-wrap" ref={ref}>

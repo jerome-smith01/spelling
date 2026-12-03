@@ -4,6 +4,7 @@
  */
 import { splitSyllables } from '../services/smartApi';
 import { lookupSyllables, isOneSyllable } from './syllableDictionary';
+import { recordAiSplits } from './aiSplitLog';
 import { wordsNeedingSplit, applySplits } from './wordParser';
 
 export async function findSplits(words) {
@@ -18,6 +19,7 @@ export async function findSplits(words) {
     try {
       const res = await splitSyllables(unknown);
       Object.assign(splits, res?.splits || {});
+      recordAiSplits(res?.splits);
     } catch {
       // Offline / quota / AI down: those words stay as typed
     }
