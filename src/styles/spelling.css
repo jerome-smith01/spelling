@@ -87,14 +87,14 @@
 .flag-menu {
   position: absolute; top: calc(100% + 0.35rem); left: 0; z-index: 20; min-width: 10.5rem;
   display: flex; flex-direction: column; gap: 0.25rem; padding: 0.4rem;
-  background: var(--card, #fff); border: 1px solid var(--card-border); border-radius: 0.6rem; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  background: var(--card-bg); color: var(--foreground); border: 1px solid var(--card-border); border-radius: 0.6rem; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
 }
 .flag-option {
   min-height: 2.5rem; padding: 0 0.7rem; text-align: left; font-weight: 600; cursor: pointer;
   background: var(--muted); border: 1px solid var(--card-border); border-radius: 0.5rem; color: var(--foreground);
 }
-.flag-option:hover:not(:disabled) { background: var(--selected-color-bg); border-color: var(--selected-color-border); }
-.flag-note { margin: 0; padding: 0.2rem 0.3rem; font-size: 0.85rem; font-weight: 600; }
+.flag-option:hover:not(:disabled), .flag-option:focus-visible { border-color: var(--selected-color-border); outline: 2px solid var(--selected-color-border); outline-offset: 0; }
+.flag-note { margin: 0; color: var(--foreground); padding: 0.2rem 0.3rem; font-size: 0.85rem; font-weight: 600; }
 
 /* Syllable Speed Preset Dropdown */
 .speed-preset-select {
