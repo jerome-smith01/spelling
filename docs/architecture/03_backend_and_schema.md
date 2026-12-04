@@ -92,6 +92,9 @@ See [`05_ai_engine.md`](./05_ai_engine.md). `practice_sessions(id, learner_id, l
 - `learner_profiles(learner_id PK, grade, updated_at)` (`0009`): student grade 0 (K) to 8, default 3. `pattern_stats` gains `last_practiced_at`. `word_generation_log(id, learner_id, pattern, accepted_json, rejected_json, created_at)`: daily cap and a record of rejected words.
 - `pattern_candidates(pattern, source, example_words_json, count, first_seen, last_seen, handled_at)` (`0010`, `handled_at` added in `0011`): letter groups the tagger doesn't recognize (`source` = `untagged` | `photo`). Aggregates only, no learner ids. Shown on the admin portal's Spelling patterns page; `handled_at` hides a group until it is seen again.
 
+### `word_flags` (migration `0018`)
+`word_flags(id PK, user_id, word, reason 'mispronounced'|'wrong_syllables', spoken, voice, created_at, handled_at)`, unique `(user_id, word, reason)`: "this word sounds wrong" reports from the flag button. One row per account, word and reason (flagging again refreshes it and clears `handled_at`); 50 flags per account per day. `user_id` is only for de-duplication and the cap and is never returned. Read on the admin portal's Word flags page; `handled_at` hides a word until someone flags it again. Full flow: [`08_word_flags.md`](./08_word_flags.md).
+
 ### Who a request acts for (family accounts)
 The auth middleware (`src/index.ts`, `lib/learners.ts`) runs five steps: read the session, look it up in `good_plus_fast_db`, upsert the shadow user **and the user's own `self` learner** (one batch), resolve the learner (`resolveLearner`: header `X-Spelling-Learner`, default the user), then set `userId`, `learnerId` and `access` on the context. `resolveLearner` joins `learner_access` to `learners` and returns nothing for a missing, malformed, deleted or unlinked learner: the response is **404**, identical to a learner that never existed.
 
@@ -130,6 +133,7 @@ See [`../action_plans/family_and_classroom_plan.md`](../action_plans/family_and_
 | `0015_invites.sql` | `invites`, `invite_attempts` |
 | `0016_classes.sql` | `learner_groups`, `group_members`, `assignments.group_id` |
 | `0017_deck_progress.sql` | `deck_progress` |
+| `0018_word_flags.sql` | `word_flags` (flagged words; applied to production 2026-12-03) |
 
 (There is no `0011` file in the website repo at the time of writing; the family migrations do not depend on it. Migrations are applied by hand, never by a deploy, and always **before** the Worker. Back up first: `npx wrangler d1 export spelling-tutor-db --remote --output backup.sql`.)
 
@@ -161,6 +165,9 @@ See [`../action_plans/family_and_classroom_plan.md`](../action_plans/family_and_
 | `POST` | `/api/spelling/import/photo` | Yes | Raw JPEG/PNG/WebP body (max 4 MB) -> `{ title, words, focus_groups, hints }`; 5/day per user, 10/hour per IP |
 | `GET` / `PUT` | `/api/spelling/profile` | Yes | `{ grade }` (0-8) |
 | `GET` | `/api/spelling/admin/pattern-candidates` | Admin | New-pattern candidates (30 days, top 100), the list the admin portal shows |
+| `POST` | `/api/spelling/flags` | Yes | Flag a word: `{ word, reason: 'mispronounced'\|'wrong_syllables', spoken?, voice? }` -> `201 { ok }`; 400 bad body, 429 after 50 a day. Never stores or returns who flagged beyond de-duplication ([`08_word_flags.md`](./08_word_flags.md)) |
+| `GET` | `/api/spelling/admin/flags` | Admin | Open flags grouped by word + reason (`?handled=1` for handled). The admin portal reads the table directly instead and does not call this |
+| `POST` | `/api/spelling/admin/flags/handled` | Admin | `{ word, reason }` -> marks every open flag on that word + reason handled |
 | `POST` | `/api/spelling/scores/:word/analyze` | Yes | Kid tip for a tricky word (Phase 5b) |
 | `POST` | `/api/spelling/patterns/:pattern/analyze` | Yes | Parent report for an active pattern (Phase 5b) |
 | `GET` | `/api/spelling/scores/:word` | Yes | One word: score, per-letter results, tip (Phase 5c) |
