@@ -77,7 +77,7 @@
   box-shadow: 0 0 0 2px var(--selected-color-bg);
 }
 
-/* Flag button + its tiny menu (report a mispronounced word or wrong syllables) */
+/* Flag button + its tiny menu (report a word that sounds wrong at normal or slow speed) */
 .flag-wrap { position: relative; display: inline-flex; }
 .flag-btn {
   width: 1.9rem; height: 1.9rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;

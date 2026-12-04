@@ -13,22 +13,22 @@ describe('FlagWordButton', () => {
   beforeEach(() => flagWord.mockReset());
   afterEach(cleanup);
 
-  it('opens a small menu and sends the word with the chosen reason and what was spoken', async () => {
+  it('opens a small menu and sends the slow respelling when slow speed sounds wrong', async () => {
     flagWord.mockResolvedValue({ ok: true });
     render(<FlagWordButton word="impossible" spoken="ihm-pos-suh-bul" />);
-    expect(screen.queryByText('Mispronounced')).not.toBeInTheDocument();
+    expect(screen.queryByText('Slow speed sounds wrong')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Report a problem with impossible' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Mispronounced' }));
-    expect(flagWord).toHaveBeenCalledWith(expect.objectContaining({ word: 'impossible', reason: 'mispronounced', spoken: 'ihm-pos-suh-bul' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Slow speed sounds wrong' }));
+    expect(flagWord).toHaveBeenCalledWith(expect.objectContaining({ word: 'impossible', reason: 'sounds_wrong_slow', spoken: 'ihm-pos-suh-bul' }));
     expect(await screen.findByText('Sent. Thank you!')).toBeInTheDocument();
   });
 
-  it('can report wrong syllables too', async () => {
+  it('sends the plain word as what was spoken when normal speed sounds wrong', async () => {
     flagWord.mockResolvedValue({ ok: true });
-    render(<FlagWordButton word="cat" />);
+    render(<FlagWordButton word="impossible" spoken="ihm-pos-suh-bul" />);
     await userEvent.click(screen.getByRole('button', { name: /Report a problem/ }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Wrong syllables' }));
-    expect(flagWord).toHaveBeenCalledWith(expect.objectContaining({ reason: 'wrong_syllables' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Normal speed sounds wrong' }));
+    expect(flagWord).toHaveBeenCalledWith(expect.objectContaining({ reason: 'sounds_wrong_normal', spoken: 'impossible' }));
   });
 
   it('asks signed-out users to sign in, and offers a retry after other errors', async () => {
@@ -36,7 +36,7 @@ describe('FlagWordButton', () => {
     flagWord.mockRejectedValueOnce(new AuthError());
     render(<FlagWordButton word="cat" />);
     await userEvent.click(screen.getByRole('button', { name: /Report a problem/ }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Mispronounced' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Slow speed sounds wrong' }));
     expect(await screen.findByText('Sign in to report.')).toBeInTheDocument();
   });
 

@@ -4,8 +4,8 @@ import { AuthError } from '../services/apiService';
 import { FlagIcon } from './ActionIcons';
 
 const REASONS = [
-  { id: 'mispronounced', label: 'Mispronounced' },
-  { id: 'wrong_syllables', label: 'Wrong syllables' }
+  { id: 'sounds_wrong_normal', label: 'Normal speed sounds wrong' },
+  { id: 'sounds_wrong_slow', label: 'Slow speed sounds wrong' }
 ];
 
 /** The voice the browser will most likely use, so the owner can tell voices apart. */
@@ -14,8 +14,9 @@ const voiceName = () => {
 };
 
 /**
- * A small flag next to the audio buttons. Tap it, pick what is wrong, and the word is sent
- * to the owner's admin portal. `spoken` is what the slow voice was given (e.g. "ihm-pos-suh-bul").
+ * A small flag next to the audio buttons. Tap it, pick which speed sounds wrong, and the word is
+ * sent to the owner's admin portal with what that voice was given: the plain word at normal speed, or
+ * `spoken` (the slow respelling, e.g. "ihm-pos-suh-bul") at slow speed.
  */
 export default function FlagWordButton({ word, spoken = '' }) {
   const [open, setOpen] = useState(false);
@@ -33,7 +34,7 @@ export default function FlagWordButton({ word, spoken = '' }) {
   const send = async (reason) => {
     setStatus('sending');
     try {
-      await flagWord({ word, reason, spoken, voice: voiceName() });
+      await flagWord({ word, reason, spoken: reason === 'sounds_wrong_normal' ? word : spoken, voice: voiceName() });
       setStatus('sent');
       setTimeout(() => { setOpen(false); setStatus('idle'); }, 1500);
     } catch (err) {

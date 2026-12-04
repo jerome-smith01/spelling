@@ -86,7 +86,11 @@ const IRREGULAR_WORD_MAP = {
   sugar: ['shoog', 'ur'],
   water: ['wah', 'tur'],
   people: ['pee', 'pul'],
-  avoid: ['uh', 'voyd']
+  avoid: ['uh', 'voyd'],
+  // Flagged by learners (2026-12): 'se' was read "see", 'a-pprove' lost its double p, 'fihkt' was read oddly.
+  imperfect: ['ihm', 'pur', 'fekt'],
+  insecure: ['ihn', 'sih', 'kyoor'],
+  preapprove: ['pree', 'uh', 'proov']
 };
 
 /**

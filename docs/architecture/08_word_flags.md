@@ -1,6 +1,6 @@
 # 08. Word flags ("this word sounds wrong")
 
-A learner or parent taps a small flag next to a word and says *Mispronounced* or *Wrong syllables*. The owner sees the word on a page in the admin portal, fixes the pronunciation data, and presses **Mark handled**. This doc follows one flag through all three codebases so a tool (or a person) can change any link without breaking the others.
+A learner or parent taps a small flag next to a word and says whether the *normal speed* or the *slow speed* voice sounds wrong. The owner sees the word on a page in the admin portal, fixes the pronunciation data, and presses **Mark handled**. This doc follows one flag through all three codebases so a tool (or a person) can change any link without breaking the others.
 
 > **Hard invariants**
 > - **Nobody is identified.** The database keeps the flagging account only to stop duplicates and spam. No API route and no admin screen ever returns it. Keep it that way (a portal test asserts it).
@@ -21,9 +21,9 @@ FlagWordButton.jsx                        POST /api/spelling/flags              
 
 | Link | Where | What it does |
 |---|---|---|
-| Button | `src/components/FlagWordButton.jsx` (used by `WordCard`, `AudioCard`, `ChoicePicker`, `QuizView`) | A flag icon; tapping opens a two-option menu (*Mispronounced*, *Wrong syllables*). Shows "Sent. Thank you!", "Sign in to report." or "Could not send. Try again." Esc and outside-click close it. `spoken` is the respelling the slow voice was given (`ihm-pos-suh-bul`); `voice` is the browser's default voice name. |
+| Button | `src/components/FlagWordButton.jsx` (used by `WordCard`, `AudioCard`, `ChoicePicker`, `QuizView`) | A flag icon; tapping opens a two-option menu (*Normal speed sounds wrong*, *Slow speed sounds wrong*). Shows "Sent. Thank you!", "Sign in to report." or "Could not send. Try again." Esc and outside-click close it. `spoken` is what that voice was given: the plain word for normal speed, the respelling for slow (`ihm-pos-suh-bul`); `voice` is the browser's default voice name. |
 | Client call | `src/services/flagApi.js` | `flagWord({ word, reason, spoken, voice })` -> `POST /api/spelling/flags` through `apiFetch` (session cookie, JSON). Empty `spoken` / `voice` are left out. |
-| Route | `apps/spelling-tutor-api/src/index.ts` (`POST /api/spelling/flags`) | Auth required. Body: `word` (trimmed, lowercased, must match `WORD_PARAM`), `reason` (`mispronounced` or `wrong_syllables`), optional `spoken` (max 120) and `voice` (max 80). Returns `201 { ok: true }`; `400` for a bad body; `401` with no session; `429` after 50 flags per account in 24 hours. |
+| Route | `apps/spelling-tutor-api/src/index.ts` (`POST /api/spelling/flags`) | Auth required. Body: `word` (trimmed, lowercased, must match `WORD_PARAM`), `reason` (`sounds_wrong_normal` or `sounds_wrong_slow`), optional `spoken` (max 120) and `voice` (max 80). Returns `201 { ok: true }`; `400` for a bad body; `401` with no session; `429` after 50 flags per account in 24 hours. |
 | Table | `spelling-tutor-db.word_flags`, migration `0018_word_flags.sql` in `apps/spelling-tutor-api/migrations` | See below. |
 | Portal page | `admin-portal` repo: `src/pages/wordFlags.js`, `src/lib/wordFlags.js`, route `/spelling-flags` | Groups open flags by word + reason with a count, newest first. Details in that repo's `docs/architecture/07_word_flags.md`. |
 
@@ -34,8 +34,8 @@ FlagWordButton.jsx                        POST /api/spelling/flags              
 | `id` | UUID, primary key |
 | `user_id` | The flagging account. **Only** used for the unique key and the 50/day cap. Never returned by any route or shown anywhere. |
 | `word` | Lowercase word |
-| `reason` | `mispronounced` or `wrong_syllables` |
-| `spoken` | What the voice was given, so you can see which respelling failed |
+| `reason` | `sounds_wrong_normal` or `sounds_wrong_slow` (the older `mispronounced` / `wrong_syllables` are retired; rows were cleared by hand) |
+| `spoken` | What that voice was given (plain word at normal speed, respelling at slow speed), so you can see which one failed |
 | `voice` | The device voice name (mispronunciations differ by voice) |
 | `created_at` | Set on insert and refreshed when the same account flags again |
 | `handled_at` | `NULL` = waiting for the owner. Set by *Mark handled*; cleared again when the same account flags the word again |
@@ -81,4 +81,5 @@ curl.exe -i -X POST -H "Content-Type: application/json" -d "{}" https://www.good
 **If `wrangler deploy` says "No access to the specified service":** the `CLOUDFLARE_API_TOKEN` environment variable overrides `wrangler login`. Run `npx wrangler whoami`; if it says the token comes from that variable, the token lacks *Account > Workers Scripts > Edit* for the Good Plus Fast account (or the variable holds a different token than the one you edited in the dashboard; Cloudflare never shows a token's value again, so roll it and save the new value). Never paste tokens into chats, docs or commits.
 
 ## History
+- 2026-12: the reasons became *normal speed* / *slow speed sounds wrong* so the exact pace is captured with what was spoken; *Wrong syllables* was dropped (user edits are recorded in `syllable_corrections`).
 - 2026-12: flag button, route, table (migration 0018) and the admin portal page shipped. Emailing the owner on every flag (like the contact form) was considered and rejected; the portal page is the one way flags are read.

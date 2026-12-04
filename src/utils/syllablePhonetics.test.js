@@ -44,6 +44,12 @@ describe('buildPronunciationSyllables', () => {
     const word = wordFromSyllables('handsome', ['hand', 'some']);
     expect(buildPronunciationSyllables(word)).toEqual(['hand', 'sum']);
   });
+
+  it('has hand-checked pronunciations for words learners flagged', () => {
+    expect(buildPronunciationSyllables(wordFromSyllables('imperfect', ['im', 'per', 'fect']))).toEqual(['ihm', 'pur', 'fekt']);
+    expect(buildPronunciationSyllables(wordFromSyllables('insecure', ['in', 'se', 'cure']))).toEqual(['ihn', 'sih', 'kyoor']);
+    expect(buildPronunciationSyllables(wordFromSyllables('preapprove', ['pre', 'ap', 'prove']))).toEqual(['pree', 'uh', 'proov']);
+  });
 });
 
 describe('pronunciation dictionary layer', () => {

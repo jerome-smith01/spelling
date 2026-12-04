@@ -16,6 +16,7 @@ export default function ChoicePicker({
 }) {
   const [picks, setPicks] = useState({}); // target index -> chosen group
   const firstRef = useRef(null);
+  const articleRef = useRef(null);
   const speakingNormal = activePlayback?.wordId === word.id && !activePlayback?.isSlow;
   const speakingSlow = activePlayback?.wordId === word.id && activePlayback?.isSlow;
 
@@ -26,6 +27,27 @@ export default function ChoicePicker({
   const owner = new Map(); // letter index -> target index
   targets.forEach((t, ti) => { for (let i = t.start; i < t.end; i++) owner.set(i, ti); });
   const allPicked = targets.every((_, ti) => picks[ti]);
+
+  const rows = () => [...(articleRef.current?.querySelectorAll('.choice-row') ?? [])];
+
+  const pick = (ti, g) => {
+    setPicks(p => ({ ...p, [ti]: g }));
+    // Move on to the next open blank (or to Check when every blank is filled), so the
+    // student never has to hunt for where to go next.
+    const open = rows().findIndex((_, i) => i !== ti && !picks[i]);
+    if (open >= 0) rows()[open].querySelector('button')?.focus({ preventScroll: true });
+    else setTimeout(() => articleRef.current?.querySelector('.btn-check')?.focus({ preventScroll: true }), 0); // after Check enables
+  };
+
+  // Typing a letter picks it in the first open blank (the last one once all are filled).
+  const onKeyDown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key)) return;
+    const list = rows();
+    const ti = targets.findIndex((_, i) => !picks[i]);
+    const row = list[ti >= 0 ? ti : list.length - 1];
+    const btn = [...(row?.querySelectorAll('button') ?? [])].find(b => b.textContent.toLowerCase() === e.key.toLowerCase());
+    if (btn) { e.preventDefault(); btn.click(); }
+  };
 
   const check = () => {
     if (!allPicked) return;
@@ -50,7 +72,7 @@ export default function ChoicePicker({
   };
 
   return (
-    <article className="word-card" aria-label={`Spelling card for ${word.word}`}>
+    <article className="word-card" ref={articleRef} onKeyDown={onKeyDown} aria-label={`Spelling card for ${word.word}`}>
       <div className="word-card-header">
         <div data-tutorial="audio" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <button type="button" className={`speaker-btn ${speakingNormal ? 'active' : ''}${defaultSpeed === 'normal' ? ' is-default' : ''}`}
@@ -110,7 +132,7 @@ export default function ChoicePicker({
               type="button"
               className="choice-btn"
               aria-pressed={picks[ti] === g}
-              onClick={() => setPicks(p => ({ ...p, [ti]: g }))}
+              onClick={() => pick(ti, g)}
             >
               {g}
             </button>
