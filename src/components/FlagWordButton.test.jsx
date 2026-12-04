@@ -18,7 +18,7 @@ describe('FlagWordButton', () => {
     render(<FlagWordButton word="impossible" spoken="ihm-pos-suh-bul" />);
     expect(screen.queryByText('Slow speed sounds wrong')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Report a problem with impossible' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Slow speed sounds wrong' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Slow speed\s+sounds wrong/ }));
     expect(flagWord).toHaveBeenCalledWith(expect.objectContaining({ word: 'impossible', reason: 'sounds_wrong_slow', spoken: 'ihm-pos-suh-bul' }));
     expect(await screen.findByText('Sent. Thank you!')).toBeInTheDocument();
   });
@@ -27,7 +27,7 @@ describe('FlagWordButton', () => {
     flagWord.mockResolvedValue({ ok: true });
     render(<FlagWordButton word="impossible" spoken="ihm-pos-suh-bul" />);
     await userEvent.click(screen.getByRole('button', { name: /Report a problem/ }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Normal speed sounds wrong' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Normal speed\s+sounds wrong/ }));
     expect(flagWord).toHaveBeenCalledWith(expect.objectContaining({ reason: 'sounds_wrong_normal', spoken: 'impossible' }));
   });
 
@@ -36,7 +36,7 @@ describe('FlagWordButton', () => {
     flagWord.mockRejectedValueOnce(new AuthError());
     render(<FlagWordButton word="cat" />);
     await userEvent.click(screen.getByRole('button', { name: /Report a problem/ }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Slow speed sounds wrong' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Slow speed\s+sounds wrong/ }));
     expect(await screen.findByText('Sign in to report.')).toBeInTheDocument();
   });
 

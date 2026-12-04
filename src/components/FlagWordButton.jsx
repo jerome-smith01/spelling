@@ -4,8 +4,8 @@ import { AuthError } from '../services/apiService';
 import { FlagIcon } from './ActionIcons';
 
 const REASONS = [
-  { id: 'sounds_wrong_normal', label: 'Normal speed sounds wrong' },
-  { id: 'sounds_wrong_slow', label: 'Slow speed sounds wrong' }
+  { id: 'sounds_wrong_normal', label: 'Normal speed\nsounds wrong' }, // \n shows as a line break (pre-line)
+  { id: 'sounds_wrong_slow', label: 'Slow speed\nsounds wrong' }
 ];
 
 /** The voice the browser will most likely use, so the owner can tell voices apart. */
