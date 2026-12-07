@@ -83,7 +83,7 @@ export default function FlagWordButton({ word, spoken = '' }) {
   };
 
   return (
-    <span className="flag-wrap" ref={ref} data-tutorial={current ? 'syllable-fix' : undefined}>
+    <span className="flag-wrap" ref={ref} data-tutorial={current && !fix.kid ? 'syllable-fix' : undefined}>
       <button type="button" className="flag-btn" onClick={() => { setOpen(o => !o); setStatus('idle'); setFixing(false); }}
         aria-label={`Report a problem with ${word}`} aria-expanded={open} title="Report a problem">
         <FlagIcon />

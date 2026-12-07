@@ -51,7 +51,7 @@ FlagWordButton.jsx                        POST /api/spelling/flags              
 
 ## Syllable fix suggestions (migration 0020)
 
-The flag menu has a third choice, **Syllables look wrong**, but only for a grown-up who cannot edit the list: signed in, not in kid mode, practicing as a child profile (`kind: 'managed'`) on a list that someone else assigned (`readOnly`). Typical case: a parent joined the child with a share code from the other parent, who owns the lists. Anyone who can edit a list fixes the split in the editor instead.
+The flag menu has a third choice, **Syllables look wrong**, but only for a grown-up who cannot edit the list: signed in, practicing as a child profile (kid mode included, since **Practice as** turns it on; the onboarding tip stays off in kid mode) (`kind: 'managed'`) on a list that someone else assigned (`readOnly`). Typical case: a parent joined the child with a share code from the other parent, who owns the lists. Anyone who can edit a list fixes the split in the editor instead.
 
 ```
 practice screen (sender)                    spelling-tutor-api                         decks screen (list owner)
@@ -106,6 +106,7 @@ curl.exe -i -X POST -H "Content-Type: application/json" -d "{}" https://www.good
 **If `wrangler deploy` says "No access to the specified service":** the `CLOUDFLARE_API_TOKEN` environment variable overrides `wrangler login`. Run `npx wrangler whoami`; if it says the token comes from that variable, the token lacks *Account > Workers Scripts > Edit* for the Good Plus Fast account (or the variable holds a different token than the one you edited in the dashboard; Cloudflare never shows a token's value again, so roll it and save the new value). Never paste tokens into chats, docs or commits.
 
 ## History
+- 2026-12: *Syllables look wrong* also shows in kid mode (Practice as), at Jerome's request; the list owner still reviews every suggestion.
 - 2026-12: the flag menu got the brand color (`--color-primary`) behind its choices, with light buttons on it, so it stands out from the card under it in both themes.
 - 2026-12: *Syllables look wrong* came back as a suggestion to the list owner, only for grown-ups who cannot edit the list (migration 0020, `syllable_suggestions`).
 - 2026-12: the reasons became *normal speed* / *slow speed sounds wrong* so the exact pace is captured with what was spoken; *Wrong syllables* was dropped (user edits are recorded in `syllable_corrections`).

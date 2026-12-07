@@ -11,9 +11,14 @@ describe('syllableFixFor', () => {
     expect(fix.splitFor('handsome')).toBe('han-dsome');
     expect(fix.splitFor('dog')).toBeNull();
   });
-  it('is off on their own list, in kid mode, signed out, or practicing as themselves', () => {
+  it('is on in kid mode too (Practice as), without the onboarding tip', () => {
+    const fix = syllableFixFor({ ...base, kidMode: true });
+    expect(fix.splitFor('kitten')).toBe('kit-ten');
+    expect(fix.kid).toBe(true);
+    expect(syllableFixFor(base).kid).toBe(false);
+  });
+  it('is off on their own list, signed out, or practicing as themselves', () => {
     expect(syllableFixFor({ ...base, readOnly: false })).toBeNull();
-    expect(syllableFixFor({ ...base, kidMode: true })).toBeNull();
     expect(syllableFixFor({ ...base, isLoggedIn: false })).toBeNull();
     expect(syllableFixFor({ ...base, activeLearner: null })).toBeNull();
     expect(syllableFixFor({ ...base, activeLearner: { kind: 'self' } })).toBeNull();

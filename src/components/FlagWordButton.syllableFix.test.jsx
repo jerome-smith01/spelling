@@ -33,6 +33,14 @@ describe('FlagWordButton: syllable fix suggestions', () => {
     expect(screen.queryByRole('menuitem', { name: /Syllables/ })).not.toBeInTheDocument();
   });
 
+  it('in kid mode it is still offered, without the onboarding tip target', async () => {
+    const { container } = renderFlag({ ...fix, kid: true });
+    expect(container.querySelector('[data-tutorial="syllable-fix"]')).toBeNull();
+    expect(await openFix()).toHaveValue('han-dsome');
+    cleanup();
+    expect(renderFlag().container.querySelector('[data-tutorial="syllable-fix"]')).not.toBeNull();
+  });
+
   it('opens a box with the current split and sends the fix to the list owner', async () => {
     suggestSyllables.mockResolvedValue({ ok: true });
     renderFlag();

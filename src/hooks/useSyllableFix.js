@@ -10,11 +10,13 @@ export const SyllableFixContext = createContext(null);
 export const useSyllableFix = () => useContext(SyllableFixContext);
 
 /**
- * The context value for the practice screen: only for a grown-up (not kid mode), signed in, practicing
- * with a child profile, on a list they cannot edit (`readOnly`: it was assigned by someone else).
+ * The context value for the practice screen: only for a signed-in grown-up practicing with a child
+ * profile (in kid mode too, via Practice as), on a list they cannot edit (`readOnly`: it was assigned by
+ * someone else). The list owner reviews every suggestion, so a child's tap changes nothing by itself.
+ * `kid` keeps the onboarding tip off in kid mode, so the app does not teach the child to use it.
  */
 export function syllableFixFor({ readOnly, kidMode, isLoggedIn, activeLearner, words, listId }) {
-  if (!readOnly || kidMode || !isLoggedIn || activeLearner?.kind !== 'managed') return null;
+  if (!readOnly || !isLoggedIn || activeLearner?.kind !== 'managed') return null;
   const byWord = new Map((words || []).map(w => [w.word, splitOfWord(w)]));
-  return { listId, splitFor: (w) => byWord.get(w) || null };
+  return { listId, kid: !!kidMode, splitFor: (w) => byWord.get(w) || null };
 }
