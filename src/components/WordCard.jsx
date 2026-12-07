@@ -199,7 +199,7 @@ export default function WordCard({
             <button
               type="button"
               onClick={() => onSpeakBoth(word.id, word.word, buildPronunciationSyllables(word))}
-              className="speaker-btn speaker-btn-both"
+              className={`speaker-btn speaker-btn-both${defaultSpeed === 'both' ? ' is-default' : ''}`}
               aria-label={`Hear ${word.word} at normal speed, then slowly`}
               title={`Hear ${word.word} normal, then slow`}
             >

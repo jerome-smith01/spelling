@@ -34,6 +34,7 @@ How the listen-and-spell quiz and the touch keyboard work, and the rules to foll
 |---|---|
 | `spelling_tutor_quiz_v1:<listId>` (via `learnerKey`) | the round in progress: word order, position, typed text, current result, outcomes, and the drill state below. Cleared when the student presses Exit/Finish. |
 | `spelling_tutor_quiz_speed_v1` | last play speed: `normal`, `slow` or `both` |
+| `spelling_tutor_last_audio_v1` | practice cards' last play speed: `normal`, `slow` or `both` (`WordCardDeck`; every card type and the card back outline the saved button) |
 
 * Saved state is only restored if every saved word still exists in the list; anything corrupt or unavailable falls back to a fresh quiz (all storage access is in try/catch).
 * Restoring a result does **not** re-commit it, so a refresh cannot double-count a word.

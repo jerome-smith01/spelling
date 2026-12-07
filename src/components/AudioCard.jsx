@@ -14,7 +14,7 @@ import { alignSpelling } from '../utils/schedule';
 export default function AudioCard({
   word, onSpeak, onSpeakSyllables, onSpeakBoth, activePlayback, onAttempts, onResult,
   autoFocus = false, keyboardRef = null, onCanCheck, onBack, onSkip, canBack = false,
-  autoPlay, onAutoPlayChange, touchKeyboard = false, caseSensitive = false
+  autoPlay, onAutoPlayChange, touchKeyboard = false, caseSensitive = false, defaultSpeed
 }) {
   const [text, setText] = useState('');
   const textRef = useRef('');
@@ -63,18 +63,18 @@ export default function AudioCard({
     <article className="word-card" aria-label={`Spelling card for ${word.word}`}>
       <div className="word-card-header">
         <div data-tutorial="audio" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <button type="button" className={`speaker-btn ${speakingNormal ? 'active' : ''}`}
+          <button type="button" className={`speaker-btn ${speakingNormal ? 'active' : ''}${defaultSpeed === 'normal' ? ' is-default' : ''}`}
             onClick={() => onSpeak(word.id, word.word)}
             aria-label={speakingNormal ? 'Stop audio' : 'Hear the word at normal speed'}>
             {speakingNormal ? '⏹️' : <PlayIcon />}
           </button>
-          <button type="button" className={`speaker-btn ${speakingSlow ? 'active' : ''}`}
+          <button type="button" className={`speaker-btn ${speakingSlow ? 'active' : ''}${defaultSpeed === 'slow' ? ' is-default' : ''}`}
             onClick={() => onSpeakSyllables?.(word.id, syllables())}
             aria-label={speakingSlow ? 'Stop audio' : 'Hear the word syllable by syllable'}>
             {speakingSlow ? '⏹️' : <SlowPlayIcon />}
           </button>
           {onSpeakBoth && (
-            <button type="button" className="speaker-btn speaker-btn-both"
+            <button type="button" className={`speaker-btn speaker-btn-both${defaultSpeed === 'both' ? ' is-default' : ''}`}
               onClick={() => onSpeakBoth(word.id, word.word, syllables())}
               aria-label="Hear the word at normal speed, then slowly">
               <BothSpeedIcon size="1em" />

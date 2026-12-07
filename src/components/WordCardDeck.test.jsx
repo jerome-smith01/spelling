@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, within } from '@testing-library/react';
+import { render, screen, cleanup, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 
@@ -273,5 +273,25 @@ describe('WordCardDeck', () => {
     expect(dots()[0]).toHaveAccessibleName(/finished with a focus retry/);
     expect(dots()[0]).toHaveClass('assisted');
     vi.restoreAllMocks();
+  });
+  it('auto-plays the next word normal then slow after the student taps that button', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // shuffle keeps [kitten, puppy]
+    const user = userEvent.setup();
+    const speak = vi.fn(); const both = vi.fn();
+    function BothHarness() {
+      const schedule = useDeckSchedule('t', words.map(w => w.word));
+      return <WordCardDeck words={words} schedule={schedule} onSpeak={speak} onSpeakSyllables={noop} onSpeakBoth={both} onAttempts={noop} />;
+    }
+    render(<BothHarness />);
+    await waitFor(() => expect(speak).toHaveBeenCalledWith(expect.anything(), 'kitten'));
+    const bothBtn = screen.getByRole('button', { name: 'Hear kitten at normal speed, then slowly' });
+    await user.click(bothBtn);
+    expect(bothBtn).toHaveClass('is-default');
+    expect(localStorage.getItem('spelling_tutor_last_audio_v1')).toBe('both');
+    speak.mockClear(); both.mockClear();
+    await user.click(screen.getByRole('button', { name: 'Skip this card for now' }));
+    await waitFor(() => expect(both).toHaveBeenCalledWith(expect.anything(), 'puppy', expect.any(Array)));
+    expect(speak).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Hear puppy at normal speed, then slowly' })).toHaveClass('is-default');
   });
 });

@@ -86,7 +86,7 @@ export default function ChoicePicker({
             {speakingSlow ? '⏹️' : <SlowPlayIcon />}
           </button>
           {onSpeakBoth && (
-            <button type="button" className="speaker-btn speaker-btn-both"
+            <button type="button" className={`speaker-btn speaker-btn-both${defaultSpeed === 'both' ? ' is-default' : ''}`}
               onClick={() => onSpeakBoth(word.id, word.word, buildPronunciationSyllables(word))}
               aria-label={`Hear ${word.word} at normal speed, then slowly`}>
               <BothSpeedIcon size="1em" />

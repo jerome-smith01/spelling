@@ -32,7 +32,7 @@ import {
 
 // Auto-play repeats whichever speed button the student used last (kept across visits)
 const SPEED_KEY = 'spelling_tutor_last_audio_v1';
-const lastSpeed = () => { try { return localStorage.getItem(SPEED_KEY) === 'slow' ? 'slow' : 'normal'; } catch { return 'normal'; } };
+const lastSpeed = () => { try { const v = localStorage.getItem(SPEED_KEY); return v === 'slow' || v === 'both' ? v : 'normal'; } catch { return 'normal'; } };
 const setLastSpeed = (v) => { try { localStorage.setItem(SPEED_KEY, v); } catch { /* storage unavailable */ } };
 
 const targetExists = (st) => !st.target || !!document.querySelector(`[data-tutorial="${st.target}"]`);
@@ -97,7 +97,7 @@ export default function WordCardDeck({
   const [speed, setSpeed] = useState(lastSpeed);
   const userSpeak = (id, text) => { setLastSpeed('normal'); setSpeed('normal'); onSpeak(id, text); };
   const userSpeakSyllables = (id, syl) => { setLastSpeed('slow'); setSpeed('slow'); onSpeakSyllables?.(id, syl); };
-  const userSpeakBoth = (id, text, syl) => onSpeakBoth?.(id, text, syl);
+  const userSpeakBoth = (id, text, syl) => { setLastSpeed('both'); setSpeed('both'); onSpeakBoth?.(id, text, syl); };
 
   const byText = useMemo(() => Object.fromEntries(words.map(w => [w.word, w])), [words]);
   const curWord = currentWord(session);
@@ -165,7 +165,9 @@ export default function WordCardDeck({
   useEffect(() => {
     if (schedule.prefs.autoSpeak === false || mode !== 'practice' || !current) return undefined;
     const t = setTimeout(() => {
-      if (lastSpeed() === 'slow' && onSpeakSyllables) onSpeakSyllables(current.id, buildPronunciationSyllables(current));
+      const v = lastSpeed();
+      if (v === 'slow' && onSpeakSyllables) onSpeakSyllables(current.id, buildPronunciationSyllables(current));
+      else if (v === 'both' && onSpeakBoth) onSpeakBoth(current.id, current.word, buildPronunciationSyllables(current));
       else onSpeak(current.id, current.word);
     }, 400);
     return () => clearTimeout(t);
@@ -398,6 +400,7 @@ export default function WordCardDeck({
                 onSkip={skipCard}
                 canBack={session.idx > 0}
                 autoPlay={schedule.prefs.autoSpeak !== false}
+                defaultSpeed={speed}
                 onAutoPlayChange={(v) => schedule.setPrefs({ autoSpeak: v })}
                 touchKeyboard={coarse}
                 caseSensitive={!!schedule.prefs.caseSensitive}
@@ -446,7 +449,7 @@ export default function WordCardDeck({
                       onClick={() => userSpeakSyllables(current.id, buildPronunciationSyllables(current))}
                       aria-label={`Hear ${current.word} syllable by syllable`}><SlowPlayIcon /></button>
                     {onSpeakBoth && (
-                      <button type="button" className="speaker-btn speaker-btn-both"
+                      <button type="button" className={`speaker-btn speaker-btn-both${speed === 'both' ? ' is-default' : ''}`}
                         onClick={() => userSpeakBoth(current.id, current.word, buildPronunciationSyllables(current))}
                         aria-label={`Hear ${current.word} at normal speed, then slowly`}><BothSpeedIcon size="1em" /></button>
                     )}
