@@ -106,6 +106,7 @@ curl.exe -i -X POST -H "Content-Type: application/json" -d "{}" https://www.good
 **If `wrangler deploy` says "No access to the specified service":** the `CLOUDFLARE_API_TOKEN` environment variable overrides `wrangler login`. Run `npx wrangler whoami`; if it says the token comes from that variable, the token lacks *Account > Workers Scripts > Edit* for the Good Plus Fast account (or the variable holds a different token than the one you edited in the dashboard; Cloudflare never shows a token's value again, so roll it and save the new value). Never paste tokens into chats, docs or commits.
 
 ## History
+- 2026-12: the flag menu opens centered across the screen (portaled to `<body>`, `position: fixed`), just under the flag, and moves up above the phone keyboard (`visualViewport`), so it is never cut off at the edge.
 - 2026-12: *Syllables look wrong* also shows in kid mode (Practice as), at Jerome's request; the list owner still reviews every suggestion.
 - 2026-12: the flag menu got the brand color (`--color-primary`) behind its choices, with light buttons on it, so it stands out from the card under it in both themes.
 - 2026-12: *Syllables look wrong* came back as a suggestion to the list owner, only for grown-ups who cannot edit the list (migration 0020, `syllable_suggestions`).

@@ -33,6 +33,18 @@ describe('FlagWordButton: syllable fix suggestions', () => {
     expect(screen.queryByRole('menuitem', { name: /Syllables/ })).not.toBeInTheDocument();
   });
 
+  it('opens the menu centered on the screen, outside the card, placed under the flag', async () => {
+    const { container } = renderFlag();
+    await userEvent.click(screen.getByRole('button', { name: 'Report a problem with handsome' }));
+    const menu = screen.getByRole('menu');
+    expect(container.contains(menu)).toBe(false);          // portaled to <body>, so a card cannot clip it
+    expect(menu.parentElement).toBe(document.body);
+    expect(menu.style.top).toMatch(/px$/);
+    expect(menu.style.visibility).not.toBe('hidden');
+    await userEvent.click(screen.getByRole('menuitem', { name: /Syllables\s+look wrong/ }));
+    expect(screen.getByLabelText('Fix the syllables')).toBeInTheDocument();   // a tap inside the portal does not close it
+  });
+
   it('in kid mode it is still offered, without the onboarding tip target', async () => {
     const { container } = renderFlag({ ...fix, kid: true });
     expect(container.querySelector('[data-tutorial="syllable-fix"]')).toBeNull();

@@ -85,7 +85,8 @@
 }
 .flag-btn:hover, .flag-btn[aria-expanded='true'] { color: var(--destructive, #b91c1c); border-color: currentColor; }
 .flag-menu {
-  position: absolute; top: calc(100% + 0.35rem); left: 0; z-index: 20; min-width: 10.5rem;
+  /* Fixed and centered across the screen; the top is set by FlagWordButton (under the flag, above the keyboard) */
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 1100; width: min(22rem, calc(100vw - 2rem)); box-sizing: border-box;
   display: flex; flex-direction: column; gap: 0.25rem; padding: 0.4rem;
   /* The brand color behind the choices, so the menu stands out from the card under it (both themes) */
   background: var(--color-primary); color: var(--primary-foreground); border: 2px solid var(--primary-foreground); border-radius: 0.6rem; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
@@ -96,9 +97,9 @@
 }
 .flag-option:hover:not(:disabled), .flag-option:focus-visible { outline: 3px solid var(--primary-foreground); outline-offset: 1px; }
 .flag-note { margin: 0; color: var(--primary-foreground); padding: 0.2rem 0.3rem; font-size: 0.85rem; font-weight: 600; }
-.flag-fix { display: flex; flex-direction: column; gap: 0.3rem; min-width: 13rem; }
+.flag-fix { display: flex; flex-direction: column; gap: 0.3rem; }
 .flag-fix-input {
-  min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 1.15rem; letter-spacing: 0.04em;
+  min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 1.15rem; letter-spacing: 0.04em; width: 100%; box-sizing: border-box;
   background: var(--background); color: var(--foreground); border: 1px solid var(--card-border); border-radius: 0.5rem;
 }
 .flag-fix-input:focus-visible { outline: 3px solid var(--primary-foreground); outline-offset: 1px; }

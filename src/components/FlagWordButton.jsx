@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { flagWord } from '../services/flagApi';
 import { suggestSyllables } from '../services/suggestionApi';
 import { ApiError, AuthError } from '../services/apiService';
@@ -29,6 +30,8 @@ export default function FlagWordButton({ word, spoken = '' }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | signin | error
   const ref = useRef(null);
+  const menuRef = useRef(null);
+  const [top, setTop] = useState(null);
   const fix = useSyllableFix();
   const current = fix?.splitFor(word) || null;   // only on a list the user cannot edit
   const [fixing, setFixing] = useState(false);
@@ -41,11 +44,46 @@ export default function FlagWordButton({ word, spoken = '' }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const close = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !ref.current?.contains(e.target)) setOpen(false); };
+    const close = (e) => {
+      const inside = ref.current?.contains(e.target) || menuRef.current?.contains(e.target);
+      if (e.type === 'keydown' ? e.key === 'Escape' : !inside) setOpen(false);
+    };
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', close);
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
   }, [open]);
+
+  // The menu is centered across the screen, just under the flag, and moves up when the phone keyboard
+  // (or the bottom of the screen) would cover it. It is portaled to <body>, so a card's transform
+  // (the flip animation) cannot shift or clip it.
+  const place = useCallback(() => {
+    const btn = ref.current?.getBoundingClientRect();
+    const menu = menuRef.current;
+    if (!btn || !menu) return;
+    const vv = window.visualViewport;
+    const viewTop = vv ? vv.offsetTop : 0;
+    const viewBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const below = btn.bottom + 6;
+    const fits = viewBottom - 8 - menu.offsetHeight;
+    setTop(Math.max(viewTop + 8, Math.min(below, fits)));
+  }, []);
+
+  useLayoutEffect(() => { if (open) place(); }, [open, fixing, status, fixError, spells, place]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', place);
+    vv?.addEventListener('scroll', place);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      vv?.removeEventListener('resize', place);
+      vv?.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open, place]);
 
   const send = async (reason) => {
     setStatus('sending');
@@ -84,12 +122,13 @@ export default function FlagWordButton({ word, spoken = '' }) {
 
   return (
     <span className="flag-wrap" ref={ref} data-tutorial={current && !fix.kid ? 'syllable-fix' : undefined}>
-      <button type="button" className="flag-btn" onClick={() => { setOpen(o => !o); setStatus('idle'); setFixing(false); }}
+      <button type="button" className="flag-btn" onClick={() => { setOpen(o => !o); setStatus('idle'); setFixing(false); setTop(null); }}
         aria-label={`Report a problem with ${word}`} aria-expanded={open} title="Report a problem">
         <FlagIcon />
       </button>
-      {open && (
-        <div className="flag-menu" role={fixing ? 'group' : 'menu'}>
+      {open && createPortal(
+        <div className="flag-menu" ref={menuRef} role={fixing ? 'group' : 'menu'}
+          style={{ top: top ?? 0, visibility: top === null ? 'hidden' : undefined }}>
           {status === 'sent' && <p className="flag-note">Sent. Thank you!</p>}
           {status === 'signin' && <p className="flag-note">Sign in to report.</p>}
           {status === 'error' && <p className="flag-note">Could not send. Try again.</p>}
@@ -117,7 +156,8 @@ export default function FlagWordButton({ word, spoken = '' }) {
               </div>
             </form>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </span>
   );
