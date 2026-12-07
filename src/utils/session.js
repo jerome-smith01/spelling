@@ -7,16 +7,21 @@
  * Focus retries: when the same letter of a word is missed twice in a session, the next
  * try hides only those letters ('focus'). Getting them right brings the word back once
  * more at its normal level ('confirm'); passing that finishes the card as `assisted`.
+ *
+ * Session grade: each word scores whole, right or wrong, by the try it was first right on:
+ * full credit on the first try, half on the second, none after that (`TRY_CREDIT`).
  */
 import { shuffleQueue } from './schedule';
 
 export const PASS_PCT = 100;
 export const FOCUS_AFTER_MISSES = 2;
+/** Credit (in %) for a word first right on try 1, 2, ...; later tries earn 0. */
+export const TRY_CREDIT = [100, 50];
 
 export function makeSession(words, random = Math.random) {
   return {
     order: shuffleQueue(words, null, random), status: {}, firstPct: {}, idx: 0, ended: false,
-    misses: {}, focus: {}, assisted: {}
+    misses: {}, focus: {}, assisted: {}, tries: {}, wordScore: {}
   };
 }
 
@@ -42,6 +47,12 @@ export function recordResult(s, pct, missed = []) {
   const cur = focus[w];
   const passed = pct >= PASS_PCT;
   let status = passed ? 'ok' : 'miss';
+  // Whole-word grade: the try number decides the credit; it is set once, on the first right try
+  const tries = (s.tries?.[w] || 0) + 1;
+  const score = { ...s.wordScore };
+  if (!(w in score) || (score[w] === 0 && tries <= TRY_CREDIT.length)) {
+    score[w] = passed && cur?.phase !== 'focus' ? (TRY_CREDIT[tries - 1] ?? 0) : 0;
+  }
 
   if (cur?.phase === 'focus') {
     // Tricky letters right: one more go at the normal level before the card is done
@@ -56,19 +67,20 @@ export function recordResult(s, pct, missed = []) {
 
   return {
     ...s, firstPct: first, misses: { ...s.misses, [w]: counts }, focus, assisted,
+    tries: { ...s.tries, [w]: tries }, wordScore: score,
     status: { ...s.status, [w]: status }
   };
 }
 
 export const letterFor = (pct) => (pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 70 ? 'C' : pct >= 60 ? 'D' : 'F');
 
-/** End-of-session grade: the average first-try score over the cards attempted, or null if none. */
+/** End-of-session grade: the average whole-word score (TRY_CREDIT) over the cards attempted, or null if none. */
 export function sessionGrade(s) {
-  const scores = Object.values(s.firstPct || {});
+  const scores = Object.values(s.wordScore || {});
   if (!scores.length) return null;
   const pct = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
   const letter = letterFor(pct);
-  return { pct, letter, cards: scores.length, perfect: scores.filter(p => p >= PASS_PCT).length };
+  return { pct, letter, cards: scores.length, perfect: scores.filter(p => p >= TRY_CREDIT[0]).length };
 }
 
 /** Mark the current card skipped, unless it is already ok (a retried finished card stays ok). */

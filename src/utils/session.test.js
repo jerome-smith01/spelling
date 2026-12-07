@@ -62,11 +62,40 @@ describe('sessionGrade', () => {
     expect(sessionGrade(fresh())).toBeNull();
   });
 
-  it('averages first-try scores, so a later retry does not raise the grade', () => {
-    let s = recordResult(fresh(), 50);
-    s = recordResult(s, 100); // retry of the same card
-    s = recordResult({ ...s, idx: 1 }, 100);
-    expect(sessionGrade(s)).toEqual({ pct: 75, letter: 'C', cards: 2, perfect: 1 });
+  it('scores each word whole: a near miss earns nothing, not partial letter credit', () => {
+    const s = recordResult(fresh(), 86); // "becuase" for "because"
+    expect(sessionGrade(s)).toEqual({ pct: 0, letter: 'F', cards: 1, perfect: 0 });
+  });
+
+  it('gives full credit on the first try, half on the second, none after', () => {
+    let s = recordResult(fresh(), 100); // a: right first try
+    s = recordResult(recordResult({ ...s, idx: 1 }, 50), 100); // b: right on try 2
+    s = recordResult(recordResult(recordResult({ ...s, idx: 2 }, 50), 50), 100); // c: right on try 3
+    expect(s.wordScore).toEqual({ a: 100, b: 50, c: 0 });
+    expect(sessionGrade(s)).toEqual({ pct: 50, letter: 'F', cards: 3, perfect: 1 });
+  });
+
+  it('a retry of a word already right on the first try keeps full credit', () => {
+    const s = recordResult(recordResult(fresh(), 100), 50);
+    expect(sessionGrade(s).pct).toBe(100);
+  });
+
+  it('skipped and unreached words still drop out of the grade', () => {
+    let s = advance(recordSkip(fresh())); // a skipped
+    s = recordResult(s, 100); // b right
+    expect(sessionGrade(s)).toEqual({ pct: 100, letter: 'A', cards: 1, perfect: 1 });
+  });
+
+  it('10 words, 8 right first try, 1 on the second, 1 later: 85, a B', () => {
+    const words = Array.from({ length: 10 }, (_, i) => `w${i}`);
+    let s = { order: words, status: {}, idx: 0, ended: false };
+    for (let i = 0; i < 10; i++) {
+      s = { ...s, idx: i };
+      if (i < 8) s = recordResult(s, 100);
+      else if (i === 8) s = recordResult(recordResult(s, 80), 100);
+      else s = recordResult(recordResult(recordResult(s, 80), 80), 100);
+    }
+    expect(sessionGrade(s)).toEqual({ pct: 85, letter: 'B', cards: 10, perfect: 8 });
   });
 });
 
@@ -109,9 +138,10 @@ describe('focus retries', () => {
     expect(s.assisted.a).toBeUndefined();
   });
 
-  it('the session grade still counts only the first try', () => {
+  it('a word finished with a focus retry earns no grade credit (right only after try 2)', () => {
     let s = recordResult(recordResult(fresh(), 50, [1]), 67, [1]);
     s = recordResult(recordResult(s, 100, []), 100, []);
-    expect(sessionGrade(s).pct).toBe(50);
+    expect(s.status.a).toBe('ok');
+    expect(sessionGrade(s).pct).toBe(0);
   });
 });
