@@ -75,7 +75,10 @@ function graphemeOptions(spelling) {
       if (g.length === len && (VOWEL_TEAMS[g] || CONSONANT_SOUNDS[g])) { hit = g; break; }
     }
     if (hit) {
-      out.push(VOWEL_TEAMS[hit] || CONSONANT_SOUNDS[hit]);
+      // "cure" and "pure" (se-cure, ob-scure, im-pure) say /yoor/. Count that as regular so the
+      // real word is spoken: voices read "cure" right but guessed at the respelling "kyoor".
+      if (hit === 'ur' && 'cp'.includes(s[i - 1])) out.push([...VOWEL_TEAMS.ur, ...C('Y UH R', 'Y UW R')]);
+      else out.push(VOWEL_TEAMS[hit] || CONSONANT_SOUNDS[hit]);
       i += hit.length;
       continue;
     }

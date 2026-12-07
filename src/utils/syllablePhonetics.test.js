@@ -75,6 +75,15 @@ describe('pronunciation dictionary layer', () => {
     expect(buildPronunciationSyllables(wordFromSyllables('people', ['peo', 'ple']))).toEqual(['pee', 'pul']);
   });
 
+  it('speaks the real words "cure" and "pure" instead of kyoor / pyoor (secure, obscure, impure)', () => {
+    expect(buildPronunciationSyllables(wordFromSyllables('cure', ['cure']))).toEqual(['cure']);
+    expect(buildPronunciationSyllables(wordFromSyllables('pure', ['pure']))).toEqual(['pure']);
+    expect(buildPronunciationSyllables(wordFromSyllables('secure', ['se', 'cure']))[1]).toBe('cure');
+    expect(buildPronunciationSyllables(wordFromSyllables('obscure', ['ob', 'scure']))[1]).toBe('scure');
+    expect(buildPronunciationSyllables(wordFromSyllables('impure', ['im', 'pure']))).toEqual(['ihm', 'pure']);
+    expect(buildPronunciationSyllables(wordFromSyllables('curtain', ['cur', 'tain']))[0]).toBe('cur'); // ur as in turn is unchanged
+  });
+
   it('leaves words the dictionary does not need to fix, and misaligned splits, to the old rules', () => {
     expect(buildPronunciationSyllables(wordFromSyllables('puppy', ['pup', 'py']))).toEqual(['pup', 'pee']);
     expect(buildPronunciationSyllables(wordFromSyllables('possible', ['po', 'ssi', 'ble', 'x']))).toHaveLength(4);
