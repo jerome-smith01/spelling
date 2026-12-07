@@ -106,6 +106,7 @@ curl.exe -i -X POST -H "Content-Type: application/json" -d "{}" https://www.good
 **If `wrangler deploy` says "No access to the specified service":** the `CLOUDFLARE_API_TOKEN` environment variable overrides `wrangler login`. Run `npx wrangler whoami`; if it says the token comes from that variable, the token lacks *Account > Workers Scripts > Edit* for the Good Plus Fast account (or the variable holds a different token than the one you edited in the dashboard; Cloudflare never shows a token's value again, so roll it and save the new value). Never paste tokens into chats, docs or commits.
 
 ## History
+- 2026-12: the flag menu got the brand color (`--color-primary`) behind its choices, with light buttons on it, so it stands out from the card under it in both themes.
 - 2026-12: *Syllables look wrong* came back as a suggestion to the list owner, only for grown-ups who cannot edit the list (migration 0020, `syllable_suggestions`).
 - 2026-12: the reasons became *normal speed* / *slow speed sounds wrong* so the exact pace is captured with what was spoken; *Wrong syllables* was dropped (user edits are recorded in `syllable_corrections`).
 - 2026-12: flag button, route, table (migration 0018) and the admin portal page shipped. Emailing the owner on every flag (like the contact form) was considered and rejected; the portal page is the one way flags are read.

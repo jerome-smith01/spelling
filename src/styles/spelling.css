@@ -87,24 +87,26 @@
 .flag-menu {
   position: absolute; top: calc(100% + 0.35rem); left: 0; z-index: 20; min-width: 10.5rem;
   display: flex; flex-direction: column; gap: 0.25rem; padding: 0.4rem;
-  background: var(--card-bg); color: var(--foreground); border: 1px solid var(--card-border); border-radius: 0.6rem; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  /* The brand color behind the choices, so the menu stands out from the card under it (both themes) */
+  background: var(--color-primary); color: var(--primary-foreground); border: 2px solid var(--primary-foreground); border-radius: 0.6rem; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
 }
 .flag-option {
   min-height: 2.5rem; padding: 0.25rem 0.7rem; text-align: left; font-weight: 600; cursor: pointer; white-space: pre-line;
-  background: var(--muted); border: 1px solid var(--card-border); border-radius: 0.5rem; color: var(--foreground);
+  background: var(--card-bg); border: 1px solid var(--card-bg); border-radius: 0.5rem; color: var(--foreground);
 }
-.flag-option:hover:not(:disabled), .flag-option:focus-visible { border-color: var(--selected-color-border); outline: 2px solid var(--selected-color-border); outline-offset: 0; }
-.flag-note { margin: 0; color: var(--foreground); padding: 0.2rem 0.3rem; font-size: 0.85rem; font-weight: 600; }
+.flag-option:hover:not(:disabled), .flag-option:focus-visible { outline: 3px solid var(--primary-foreground); outline-offset: 1px; }
+.flag-note { margin: 0; color: var(--primary-foreground); padding: 0.2rem 0.3rem; font-size: 0.85rem; font-weight: 600; }
 .flag-fix { display: flex; flex-direction: column; gap: 0.3rem; min-width: 13rem; }
 .flag-fix-input {
   min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 1.15rem; letter-spacing: 0.04em;
   background: var(--background); color: var(--foreground); border: 1px solid var(--card-border); border-radius: 0.5rem;
 }
-.flag-fix-input:focus-visible { outline: 2px solid var(--selected-color-border); outline-offset: 0; }
+.flag-fix-input:focus-visible { outline: 3px solid var(--primary-foreground); outline-offset: 1px; }
 .flag-fix-input[aria-invalid='true'] { border-color: var(--destructive, #b91c1c); }
 .flag-fix-actions { display: flex; gap: 0.3rem; }
 .flag-fix-actions .flag-option { flex: 1; min-height: 2.75rem; text-align: center; }
-.flag-fix-send:not(:disabled) { background: var(--color-primary); color: var(--primary-foreground, #fff); border-color: var(--color-primary); }
+.flag-fix-actions .flag-option:not(.flag-fix-send) { background: transparent; color: var(--primary-foreground); border: 2px solid var(--primary-foreground); }
+.flag-fix-send:not(:disabled) { color: var(--color-primary); }
 .flag-fix-send:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Syllable fix suggestions: the list owner's banner and review cards (SyllableSuggestions.jsx) */
