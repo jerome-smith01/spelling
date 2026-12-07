@@ -47,8 +47,15 @@ describe('buildPronunciationSyllables', () => {
 
   it('has hand-checked pronunciations for words learners flagged', () => {
     expect(buildPronunciationSyllables(wordFromSyllables('imperfect', ['im', 'per', 'fect']))).toEqual(['ihm', 'pur', 'fekt']);
-    expect(buildPronunciationSyllables(wordFromSyllables('insecure', ['in', 'se', 'cure']))).toEqual(['ihn', 'sih', 'kyoor']);
+    expect(buildPronunciationSyllables(wordFromSyllables('insecure', ['in', 'se', 'cure']))).toEqual(['in', 'suh', 'cure']);
     expect(buildPronunciationSyllables(wordFromSyllables('preapprove', ['pre', 'ap', 'prove']))).toEqual(['pree', 'uh', 'proov']);
+  });
+
+  it('speaks insecure at slow speed with real words, not invented spellings (flagged 2026-12-04)', () => {
+    const out = buildPronunciationSyllables(wordFromSyllables('insecure', ['in', 'se', 'cure']));
+    expect(out).not.toContain('ihn');   // a made-up spelling the voice has to guess at
+    expect(out).not.toContain('kyoor');
+    expect(out[1]).not.toBe('se');      // the original problem: a bare "se" is read as "see"
   });
 });
 

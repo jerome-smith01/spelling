@@ -89,7 +89,9 @@ const IRREGULAR_WORD_MAP = {
   avoid: ['uh', 'voyd'],
   // Flagged by learners (2026-12): 'se' was read "see", 'a-pprove' lost its double p, 'fihkt' was read oddly.
   imperfect: ['ihm', 'pur', 'fekt'],
-  insecure: ['ihn', 'sih', 'kyoor'],
+  // Flagged again 2026-12-04 at slow speed: the invented 'ihn' and 'kyoor' were guessed at by the voice.
+  // Real words ('in', 'cure') and the 'suh' the dictionary layer already uses are read reliably.
+  insecure: ['in', 'suh', 'cure'],
   preapprove: ['pree', 'uh', 'proov']
 };
 
