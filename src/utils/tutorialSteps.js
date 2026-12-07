@@ -41,6 +41,12 @@ export const PRACTICE_STEPS = [
     stepKey: 'practice_quiz', target: 'modes', position: 'below',
     title: 'Test out with a Quiz',
     body: 'Switch to Quiz to skip words you already know. Listen, spell it with no letters showing, and 100% marks the word learned. Miss a learned word and it goes back to practice.'
+  },
+  {
+    // Only on a child's list you joined with a code and cannot edit (the target exists only there)
+    stepKey: 'practice_syllable_fix', target: 'syllable-fix', position: 'below',
+    title: 'Syllables look off?',
+    body: 'Tap the flag and pick Syllables look wrong. Fix the split and send it; the list owner decides.'
   }
 ];
 

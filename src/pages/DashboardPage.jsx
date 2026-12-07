@@ -9,6 +9,7 @@ import { dueText } from '../utils/dueText';
 import { useLearner } from '../hooks/useLearner';
 import NewDeckFlow from '../components/NewDeckFlow';
 import Modal from '../components/Modal';
+import SyllableSuggestions from '../components/SyllableSuggestions';
 import '../styles/spelling.css';
 
 /** Route: / — every deck with its progress; the way into practice and quiz (each its own screen). */
@@ -72,6 +73,7 @@ export default function DashboardPage() {
           onCancel={() => setCreating(false)}
         />
       )}
+      {!kidMode && <SyllableSuggestions />}
       {atListLimit && !kidMode && (
         <p role="status" style={{ margin: 0, color: '#ef4444', fontSize: '0.85rem' }}>
           You have reached the 25 deck limit. Delete a deck to add another.

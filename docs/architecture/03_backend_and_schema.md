@@ -95,12 +95,15 @@ See [`05_ai_engine.md`](./05_ai_engine.md). `practice_sessions(id, learner_id, l
 ### `word_flags` (migration `0018`)
 `word_flags(id PK, user_id, word, reason 'sounds_wrong_normal'|'sounds_wrong_slow', spoken, voice, created_at, handled_at)`, unique `(user_id, word, reason)`: "this word sounds wrong" reports from the flag button. One row per account, word and reason (flagging again refreshes it and clears `handled_at`); 50 flags per account per day. `user_id` is only for de-duplication and the cap and is never returned. Read on the admin portal's Word flags page; `handled_at` hides a word until someone flags it again. Full flow: [`08_word_flags.md`](./08_word_flags.md).
 
+### `syllable_suggestions` (migration `0020`)
+`syllable_suggestions(id PK, list_id -> word_lists ON DELETE CASCADE, word, current_split, suggested_split, sender_user_id, status 'open'|'accepted'|'dismissed', created_at, decided_at)`, unique `(list_id, word)` while open: a better split suggested by a child's guardian for a list they cannot edit; the list owner accepts or dismisses it. `sender_user_id` is never returned (the inbox shows a first name or masked email). 20 per account per day. Full flow: [`08_word_flags.md`](./08_word_flags.md#syllable-fix-suggestions-migration-0020).
+
 ### Who a request acts for (family accounts)
 The auth middleware (`src/index.ts`, `lib/learners.ts`) runs five steps: read the session, look it up in `good_plus_fast_db`, upsert the shadow user **and the user's own `self` learner** (one batch), resolve the learner (`resolveLearner`: header `X-Spelling-Learner`, default the user), then set `userId`, `learnerId` and `access` on the context. `resolveLearner` joins `learner_access` to `learners` and returns nothing for a missing, malformed, deleted or unlinked learner: the response is **404**, identical to a learner that never existed.
 
 Two kinds of route:
 - **Learner-level** (the header applies): attempts, scores, patterns, profile, digest/latest, progress/:listId, assigned-lists, kid tips, generate words. They read and write `learner_id`. **Practice may only be recorded by the learner themselves, a child's owner, or a child's guardian** (`canActAsLearner`): a teacher, or anyone viewing another person's own account, gets 403 on attempts, grade and generate. Adult reports (`/patterns/:p/analyze`, `/digest/latest`) also need `can_view_reports`.
-- **User-level** (the header is ignored, `USER_LEVEL_PREFIXES`): `/family`, `/supervisor`, `/assignments`, `/groups`. They are about the logged-in adult, so the app can always load its learner list even when it still names a deleted child. Each of them checks access itself (`ownerCheck`, `resolveLearner`, `ownedGroup`).
+- **User-level** (the header is ignored, `USER_LEVEL_PREFIXES`): `/family`, `/supervisor`, `/assignments`, `/groups`, `/list-suggestions`. They are about the logged-in adult, so the app can always load its learner list even when it still names a deleted child. Each of them checks access itself (`ownerCheck`, `resolveLearner`, `ownedGroup`).
 
 Lists, digest preferences, photo import, auto-syllables and the **AI budget** stay with the logged-in user whichever learner is chosen: one parent's children share one budget. A test walks the whole route table and asserts every learner-level route returns 404 for a learner the caller is not linked to, so a new route cannot skip the check.
 
@@ -134,6 +137,7 @@ See [`../action_plans/family_and_classroom_plan.md`](../action_plans/family_and_
 | `0016_classes.sql` | `learner_groups`, `group_members`, `assignments.group_id` |
 | `0017_deck_progress.sql` | `deck_progress` |
 | `0018_word_flags.sql` | `word_flags` (flagged words; applied to production 2026-12-03) |
+| `0020_syllable_suggestions.sql` | `syllable_suggestions` (syllable fixes for a list's owner) |
 
 (There is no `0011` file in the website repo at the time of writing; the family migrations do not depend on it. Migrations are applied by hand, never by a deploy, and always **before** the Worker. Back up first: `npx wrangler d1 export spelling-tutor-db --remote --output backup.sql`.)
 
@@ -166,6 +170,8 @@ See [`../action_plans/family_and_classroom_plan.md`](../action_plans/family_and_
 | `GET` / `PUT` | `/api/spelling/profile` | Yes | `{ grade }` (0-8) |
 | `GET` | `/api/spelling/admin/pattern-candidates` | Admin | New-pattern candidates (30 days, top 100), the list the admin portal shows |
 | `POST` | `/api/spelling/flags` | Yes | Flag a word: `{ word, reason: 'sounds_wrong_normal'\|'sounds_wrong_slow', spoken?, voice? }` -> `201 { ok }`; 400 bad body, 429 after 50 a day. Never stores or returns who flagged beyond de-duplication ([`08_word_flags.md`](./08_word_flags.md)) |
+| `POST` | `/api/spelling/syllable-suggestions` | Yes (learner-level) | A child's owner or guardian suggests a split for a word on a list assigned to that child: `{ list_id, word, current, suggested }` -> 201; 404 not theirs, 400 own list / bad letters / no change, 409 changed or taken, 429 after 20 a day |
+| `GET` / `POST` | `/api/spelling/list-suggestions`, `/list-suggestions/:id/decision` | Yes (user-level) | The list owner's open syllable fixes, and `{ decision: 'accepted'\|'dismissed' }` |
 | `GET` | `/api/spelling/admin/flags` | Admin | Open flags grouped by word + reason (`?handled=1` for handled). The admin portal reads the table directly instead and does not call this |
 | `POST` | `/api/spelling/admin/flags/handled` | Admin | `{ word, reason }` -> marks every open flag on that word + reason handled |
 | `POST` | `/api/spelling/scores/:word/analyze` | Yes | Kid tip for a tricky word (Phase 5b) |

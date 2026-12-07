@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useWordList, parseWordList } from '../hooks/useWordList';
 import { useHiding } from '../hooks/useHiding';
@@ -25,6 +25,8 @@ import { useStrugglePositions } from '../hooks/useStrugglePositions';
 import { useLearner } from '../hooks/useLearner';
 import { fetchStages, pushStages } from '../services/progressSync';
 import { stagesOf } from '../utils/schedule';
+import { useAuth } from '../hooks/useAuth';
+import { SyllableFixContext, syllableFixFor } from '../hooks/useSyllableFix';
 import '../styles/spelling.css';
 
 // Rate (how slowly each syllable is spoken) and pause (the gap between syllables)
@@ -65,7 +67,8 @@ export default function PracticePage() {
 
 function PracticeView({ listId }) {
   const navigate = useNavigate();
-  const { kidMode } = useLearner();
+  const { kidMode, activeLearner } = useLearner();
+  const { isLoggedIn } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const { rawList, words, list, importWords, resetToDefault } = useWordList(listId);
   const { createList, atListLimit, assignmentFor, refreshAssigned } = useLists();
@@ -160,6 +163,13 @@ function PracticeView({ listId }) {
   const { speak, speakSyllables, speakBoth, activePlayback } = useSpeech();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const limited = kidMode || !!list?.readOnly;   // no deck settings or importing
+  // A grown-up practicing a child's list they cannot edit may suggest a better split to its owner (flag menu)
+  const readOnly = !!list?.readOnly;
+  const syllableFix = useMemo(
+    () => syllableFixFor({ readOnly, kidMode, isLoggedIn, activeLearner, words, listId }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [readOnly, kidMode, isLoggedIn, activeLearner?.kind, words, listId]
+  );
   const [isImportExpanded, setIsImportExpanded] = useState(false);
   const [ratePreset, setRatePreset] = useState(() => {
     try {
@@ -317,6 +327,7 @@ function PracticeView({ listId }) {
   );
 
   return (
+    <SyllableFixContext.Provider value={syllableFix}>
     <div className="practice-immersive">
     <div className="practice-inner">
       {/* Top bar: back to the dashboard, deck name, settings */}
@@ -395,5 +406,6 @@ function PracticeView({ listId }) {
       )}
     </div>
     </div>
+    </SyllableFixContext.Provider>
   );
 }

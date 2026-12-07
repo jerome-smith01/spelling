@@ -33,6 +33,7 @@ This document outlines the core architectural principles, invariants, and patter
 | Family & classroom accounts (learners, kid mode and PIN, assignments, invite codes, classes, reports) | [`04_auth_and_sync.md` §6b](./04_auth_and_sync.md) · [`03_backend_and_schema.md`](./03_backend_and_schema.md) · [plan](../action_plans/family_and_classroom_plan.md) | `useLearner`, `activeLearner.js`, `lib/learners.ts`, `family.ts`, `assignments.ts`, `invites.ts`, `classes.ts`, `supervisor.ts`, `reportHtml.js`, `classExport.js` |
 | Quiz mode, end-of-quiz review & drilling, on-screen keyboard, kid-facing UI principles | [`07_quiz_and_keyboard.md`](./07_quiz_and_keyboard.md) | `QuizView`, `KeyboardFrame`, `VirtualKeyboard`, `alignCells`, `recentPct` |
 | Word flags ("this word sounds wrong": button, API, table, admin portal page) | [`08_word_flags.md`](./08_word_flags.md) · [`03_backend_and_schema.md`](./03_backend_and_schema.md) | `FlagWordButton`, `flagApi.js`, `POST /api/spelling/flags`, `word_flags`; admin portal `/spelling-flags` |
+| Syllable fix suggestions (guardian suggests a split, list owner accepts) | [`08_word_flags.md`](./08_word_flags.md#syllable-fix-suggestions-migration-0020) | `FlagWordButton`, `SyllableSuggestions`, `useSyllableFix`, `syllableSplit.js`, `suggestionApi.js`, `syllable_suggestions` |
 | Text-to-Speech Decision | [`06_tts_decision.md`](./06_tts_decision.md) *(Phase 7)* | Kokoro pre-gen + R2, `speechSynthesis` fallback |
 | Android & Mobile Packaging | *(deferred — see Phase 7 note in launch plan)* | Capacitor Android Bridge |
 

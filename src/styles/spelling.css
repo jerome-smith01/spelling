@@ -95,6 +95,39 @@
 }
 .flag-option:hover:not(:disabled), .flag-option:focus-visible { border-color: var(--selected-color-border); outline: 2px solid var(--selected-color-border); outline-offset: 0; }
 .flag-note { margin: 0; color: var(--foreground); padding: 0.2rem 0.3rem; font-size: 0.85rem; font-weight: 600; }
+.flag-fix { display: flex; flex-direction: column; gap: 0.3rem; min-width: 13rem; }
+.flag-fix-input {
+  min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 1.15rem; letter-spacing: 0.04em;
+  background: var(--background); color: var(--foreground); border: 1px solid var(--card-border); border-radius: 0.5rem;
+}
+.flag-fix-input:focus-visible { outline: 2px solid var(--selected-color-border); outline-offset: 0; }
+.flag-fix-input[aria-invalid='true'] { border-color: var(--destructive, #b91c1c); }
+.flag-fix-actions { display: flex; gap: 0.3rem; }
+.flag-fix-actions .flag-option { flex: 1; min-height: 2.75rem; text-align: center; }
+.flag-fix-send:not(:disabled) { background: var(--color-primary); color: var(--primary-foreground, #fff); border-color: var(--color-primary); }
+.flag-fix-send:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Syllable fix suggestions: the list owner's banner and review cards (SyllableSuggestions.jsx) */
+.suggest-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.6rem 0.8rem; background: var(--card-bg); color: var(--foreground);
+  border: 1px solid var(--selected-color-border); border-radius: var(--radius-md);
+}
+.suggest-banner-text { font-weight: 700; }
+.suggest-btn { min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.95rem; }
+.suggest-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.suggest-card { padding: 0.7rem; border: 1px solid var(--card-border); border-radius: var(--radius-md); background: var(--card-bg); color: var(--foreground); display: flex; flex-direction: column; gap: 0.4rem; }
+.suggest-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.suggest-word { font-size: 1.25rem; }
+.suggest-meta { margin: 0; color: var(--muted-foreground); font-size: 0.85rem; }
+.suggest-splits { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.suggest-splits dt { color: var(--muted-foreground); font-size: 0.8rem; font-weight: 600; }
+.suggest-splits dd { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; }
+.suggest-new { font-weight: 800; }
+.suggest-note { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--destructive, #b91c1c); }
+.suggest-edit { display: flex; flex-direction: column; gap: 0.35rem; }
+.suggest-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.suggest-actions .suggest-btn { flex: 1 1 6.5rem; }
 
 /* Syllable Speed Preset Dropdown */
 .speed-preset-select {
