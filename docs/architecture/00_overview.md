@@ -34,6 +34,7 @@ This document outlines the core architectural principles, invariants, and patter
 | Quiz mode, end-of-quiz review & drilling, on-screen keyboard, kid-facing UI principles | [`07_quiz_and_keyboard.md`](./07_quiz_and_keyboard.md) | `QuizView`, `KeyboardFrame`, `VirtualKeyboard`, `alignCells`, `recentPct` |
 | Word flags ("this word sounds wrong": button, API, table, admin portal page) | [`08_word_flags.md`](./08_word_flags.md) · [`03_backend_and_schema.md`](./03_backend_and_schema.md) | `FlagWordButton`, `flagApi.js`, `POST /api/spelling/flags`, `word_flags`; admin portal `/spelling-flags` |
 | Syllable fix suggestions (guardian suggests a split, list owner accepts) | [`08_word_flags.md`](./08_word_flags.md#syllable-fix-suggestions-migration-0020) | `FlagWordButton`, `SyllableSuggestions`, `useSyllableFix`, `syllableSplit.js`, `suggestionApi.js`, `syllable_suggestions` |
+| Stage site and the Family Bank (connect the child's game with a 6-digit code) | [`09_stage_and_family_bank.md`](./09_stage_and_family_bank.md) | `stage` branch, `deploy-stage.yml`, `tools/stage-pages/`, `GameConnectModal` (FamilyPage), `getBankStatus` / `pairGame` in `familyApi.js`, `/api/spelling/bank/*` |
 | Text-to-Speech Decision | [`06_tts_decision.md`](./06_tts_decision.md) *(Phase 7)* | Kokoro pre-gen + R2, `speechSynthesis` fallback |
 | Android & Mobile Packaging | *(deferred — see Phase 7 note in launch plan)* | Capacitor Android Bridge |
 
@@ -44,6 +45,7 @@ This document outlines the core architectural principles, invariants, and patter
 * **PWA & Offline:** `vite-plugin-pwa` (Service Worker + Web App Manifest)
 * **Audio Dictation:** Native Web Speech API (`window.speechSynthesis`)
 * **Deployment:** Cloudflare Pages (`spelling-tutor.pages.dev`) reverse-proxied under `goodplusfast.com/spelling/app/*`
+* **Stage:** the `stage` branch deploys a hidden test copy to `stage.spelling-tutor.pages.dev` that uses only the staging API and test databases; `main` stays production (see `09_stage_and_family_bank.md`)
 * **Backend API:** Hono running on Cloudflare Workers (`spelling-tutor-api`)
 * **Database:** Cloudflare D1 (`spelling-tutor-db` joined with `good_plus_fast_db` for session verification)
 * **AI Engine:** Cloudflare Workers AI: `@cf/meta/llama-3.2-3b-instruct` (tips, reports, syllables, generated words; replaced the retired llama-3.1-8b-instruct) and `@cf/meta/llama-3.2-11b-vision-instruct` (homework photo import)

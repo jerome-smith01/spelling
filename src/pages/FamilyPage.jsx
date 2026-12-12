@@ -6,7 +6,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { buildLoginUrl } from '../services/apiService';
 import {
   addChild, updateChild, deleteChild, setPin, removePin, getOverview, assignList, removeAssignment, familyErrorMessage,
-  createInvite, listInvites, revokeInvite, getAccess, removeAccess
+  createInvite, listInvites, revokeInvite, getAccess, removeAccess, getBankStatus, pairGame
 } from '../services/familyApi';
 import { useLists } from '../hooks/useLists';
 import { byMostRecent } from '../services/storageService';
@@ -150,6 +150,60 @@ function SharingModal({ learner, mode, onClose, onChanged }) {
         </div>
         <div style={{ textAlign: 'right' }}><button type="button" className="btn-secondary-sm" onClick={onClose}>Done</button></div>
       </div>
+    </Modal>
+  );
+}
+
+/** Connect the child's game to the Family Bank: the parent types the 6-digit code the game shows. */
+function GameConnectModal({ learner, onClose }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+
+  const connect = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await pairGame(learner.id, code);
+      setDone(true);
+    } catch (err) {
+      setError(familyErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal title={`Connect the game for ${learner.display_name}`} onClose={onClose}>
+      {done ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          <p role="status" style={{ margin: 0, color: 'var(--foreground)', lineHeight: 1.5 }}>
+            Connected. {learner.display_name}&apos;s game is linked. Credits and practice words now go to the game.
+          </p>
+          <div style={{ textAlign: 'right' }}><button type="button" className="btn-verify" onClick={onClose}>Done</button></div>
+        </div>
+      ) : (
+        <form onSubmit={connect} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          <p style={{ margin: 0, color: 'var(--muted-foreground)', lineHeight: 1.5 }}>
+            In the game, tap BANK, then CONNECT. Type the 6-digit code it shows.
+          </p>
+          <label className="settings-field" style={{ maxWidth: '16rem' }}>
+            Code on the game
+            <input
+              type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              style={{ fontSize: '1.6rem', fontWeight: 800, letterSpacing: '0.3rem', textAlign: 'center' }}
+            />
+          </label>
+          {error && <p role="alert" style={{ margin: 0, color: '#ef4444', fontSize: '0.85rem' }}>{error}</p>}
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn-secondary-sm" onClick={onClose}>Cancel</button>
+            <button type="submit" className="btn-verify" disabled={busy || code.length !== 6}>Connect</button>
+          </div>
+        </form>
+      )}
     </Modal>
   );
 }
@@ -355,6 +409,8 @@ export default function FamilyPage() {
   const [watchers, setWatchers] = useState([]);       // grown-ups who can see this user's own practice
   const [summaries, setSummaries] = useState({});
   const [assigning, setAssigning] = useState(null); // the child it was opened from
+  const [bankOn, setBankOn] = useState(false);       // Family Bank switched on (stage today; off in production)
+  const [connecting, setConnecting] = useState(null); // the child whose game is being connected
   const [reload, setReload] = useState(0);
   const [sharingTick, setSharingTick] = useState(0);
   const { lists } = useLists();
@@ -370,6 +426,14 @@ export default function FamilyPage() {
       .catch(() => { /* offline or not allowed: show the cards without numbers */ });
     return () => { cancelled = true; };
   }, [status, kidIds, reload]);
+
+  // Show "Connect game" only when the Family Bank is switched on; any failure keeps it hidden.
+  useEffect(() => {
+    if (status !== 'authenticated') return undefined;
+    let cancelled = false;
+    getBankStatus().then(r => { if (!cancelled) setBankOn(r?.enabled === true); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [status]);
 
   // Codes still waiting, and who can see the user's own practice
   useEffect(() => {
@@ -485,6 +549,9 @@ export default function FamilyPage() {
                   {practiceIds.has(k.id) && (
                     <button type="button" className="btn-verify" onClick={() => practiceAs(k.id)} aria-label={`Practice as ${k.display_name}`}>Practice as</button>
                   )}
+                  {bankOn && practiceIds.has(k.id) && (
+                    <button type="button" className="btn-secondary-sm" onClick={() => setConnecting(k)} aria-label={`Connect the game for ${k.display_name}`}>Connect game</button>
+                  )}
                   {k.can_assign && (
                     <button type="button" className="btn-secondary-sm" onClick={() => setAssigning(k)} aria-label={`Assign a list to ${k.display_name}`}>Assign</button>
                   )}
@@ -561,6 +628,7 @@ export default function FamilyPage() {
         <SharingModal learner={sharing.learner} mode={sharing.mode} onClose={() => setSharing(null)} onChanged={async () => { setSharingTick(t => t + 1); await refresh(); }} />
       )}
 
+      {connecting && <GameConnectModal learner={connecting} onClose={() => setConnecting(null)} />}
       {assigning && (
         <AssignModal
           kids={kids.filter(k => k.can_assign)}

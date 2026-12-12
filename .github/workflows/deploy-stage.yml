@@ -1,0 +1,75 @@
+name: Deploy stage app
+
+# Every push to the stage branch tests and builds the app and publishes it as a Cloudflare Pages preview
+# (branch "stage") of the same spelling-tutor project. Production is untouched: goodplusfast.com/spelling/app
+# serves only the project's main deployment, which only deploy.yml (push to main) updates.
+#
+# Stage address (not linked anywhere, kept out of search engines):
+#   https://stage.spelling-tutor.pages.dev   (opens /spelling/app/, the same path as production)
+#
+# Stage talks only to the STAGE API (Worker spelling-tutor-api-staging, its own test databases and the
+# staging Family Bank), through tools/stage-pages/functions/api. Sign-in is the stage-only page at /login.
+# The stage API itself deploys from the website repo's stage branch (deploy-spelling-api-stage.yml).
+# Uses the same repository secrets as deploy.yml. No cache purge, no change to production.
+
+on:
+  push:
+    branches: [stage]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-stage
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/stage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PAGES_PROJECT: spelling-tutor
+      STAGE_BRANCH: stage
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
+
+      # Same layout as production: the app at /spelling/app/. A copy of its index.html at the top level
+      # lets Pages answer deep links (/spelling/app/family) with the app. A STAGE badge marks every screen.
+      - name: Put the stage site together
+        run: |
+          mkdir -p stage-out/spelling/app
+          cp -r dist/. stage-out/spelling/app/
+          cp -r tools/stage-pages/static/. stage-out/
+          badge='<div aria-hidden="true" style="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#b45309;color:#fff;font:800 11px/1.4 system-ui,sans-serif;letter-spacing:.1em;padding:1px 8px;border-radius:6px;opacity:.85">STAGE</div>'
+          sed -i "s|</body>|${badge}</body>|" stage-out/spelling/app/index.html
+          cp stage-out/spelling/app/index.html stage-out/index.html
+          find stage-out -maxdepth 3 -type f | sort | head -40
+
+      # Deployed from tools/stage-pages so its functions folder (the /api proxy) goes with stage only.
+      - name: Deploy to Cloudflare Pages (stage preview, not production)
+        working-directory: tools/stage-pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy ../../stage-out --project-name="$PAGES_PROJECT" --branch="$STAGE_BRANCH" --commit-dirty=true
+
+      - name: Check stage serves the new build and reaches the stage API
+        run: |
+          sleep 15
+          base="https://$STAGE_BRANCH.$PAGES_PROJECT.pages.dev"
+          code=$(curl -sS -o page.html -w '%{http_code}' "$base/spelling/app/") || code=000
+          if [ "$code" = "200" ] && grep -q 'STAGE' page.html; then echo "::notice::$base/spelling/app/ serves the stage app."; else echo "::warning::$base/spelling/app/ answered HTTP $code."; fi
+          code=$(curl -sS -o health.json -w '%{http_code}' "$base/api/spelling/health") || code=000
+          cat health.json || true
+          [ "$code" = "200" ] && echo "::notice::The stage API answers through $base/api." || echo "::warning::$base/api/spelling/health answered HTTP $code."

@@ -91,3 +91,12 @@ export const setClassCode = (id, enabled) =>
 export const getClassOverview = (id) => apiFetch(`/api/spelling/groups/${encodeURIComponent(id)}/overview`);
 export const assignToClass = (id, { list_id, due_at }) =>
   apiFetch(`/api/spelling/groups/${encodeURIComponent(id)}/assign`, { method: 'POST', body: { list_id, ...(due_at ? { due_at } : {}) } });
+
+// ── Family Bank: connect the child's game (Vocab's Construction) ──
+
+/** { enabled, balance_cents } for the user; enabled is false while the bank is switched off (production today). */
+export const getBankStatus = () => apiFetch('/api/spelling/bank/status', { learner: null });
+
+/** Approve the 6-digit code the game shows, for this child. -> { ok: true }; 404 wrong code, 429 too many tries. */
+export const pairGame = (learnerId, code) =>
+  apiFetch('/api/spelling/bank/pair', { method: 'POST', body: { code }, learner: learnerId });

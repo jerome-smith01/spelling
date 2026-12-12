@@ -28,3 +28,4 @@ lerna-debug.log*
 android/app/build
 android/.gradle
 android/local.properties
+stage-out

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in · Spelling Tutor STAGE</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f5fb; color: #111; margin: 0; display: flex; justify-content: center; padding: 2rem 1rem; }
+    main { background: #fff; border: 1px solid #d5d7e6; border-radius: 16px; padding: 1.5rem; max-width: 24rem; width: 100%; }
+    .badge { display: inline-block; background: #b45309; color: #fff; font-weight: 800; border-radius: 6px; padding: 0.15rem 0.5rem; letter-spacing: 0.1rem; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input { display: block; width: 100%; box-sizing: border-box; margin-top: 0.3rem; padding: 0.7rem; font-size: 1rem; border: 1px solid #9aa0bd; border-radius: 8px; }
+    button { margin-top: 1.25rem; width: 100%; padding: 0.8rem; font-size: 1rem; font-weight: 700; color: #fff; background: #00008b; border: 0; border-radius: 10px; cursor: pointer; }
+    button:disabled { opacity: 0.6; }
+    p { line-height: 1.5; color: #444; }
+    #error { color: #b91c1c; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="badge">STAGE</span>
+    <h1 style="margin: 0.6rem 0 0;">Spelling Tutor test copy</h1>
+    <p>Test data only. Your first sign-in with an email makes a test account here; after that, use the same password.</p>
+    <form id="form">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password (8 or more characters)</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+      <p id="error" role="alert"></p>
+      <button id="go" type="submit">Sign in</button>
+    </form>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const back = params.get('redirect') || '';
+    const target = back.startsWith('/') && !back.startsWith('//') ? back : '/spelling/app/';
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const go = document.getElementById('go');
+      const error = document.getElementById('error');
+      go.disabled = true; error.textContent = '';
+      try {
+        const res = await fetch('/api/auth/stage-login', {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) { location.href = target; return; }
+        error.textContent = data.error || 'Sign in did not work. Try again.';
+      } catch {
+        error.textContent = 'The stage server could not be reached.';
+      }
+      go.disabled = false;
+    });
+  </script>
+</body>
+</html>
