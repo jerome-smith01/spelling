@@ -26,48 +26,60 @@ describe('ChoicePicker', () => {
     setup('cow-boy');
     const check = screen.getByRole('button', { name: /Check your answer/ });
     expect(check).toBeDisabled();
-    expect(screen.getAllByRole('group')).toHaveLength(2);
-    const [first, second] = screen.getAllByRole('group');
-    await user.click(first.querySelector('button'));
+    await user.click(screen.getByRole('group').querySelector('button'));
     expect(check).toBeDisabled();
-    await user.click(second.querySelectorAll('button')[3]);
+    await user.click(screen.getByRole('group').querySelectorAll('button')[3]);
     expect(check).toBeEnabled();
   });
 
-  it('moves focus to the next open blank after a pick, then to Check', async () => {
+  it('shows one blank\'s choices at a time and moves on to the next blank after a pick, then to Check', async () => {
     const user = userEvent.setup();
     setup('cow-boy');
-    const [first, second] = screen.getAllByRole('group');
-    await user.click(first.querySelector('button'));
-    expect(second.querySelector('button')).toHaveFocus();
-    await user.click(second.querySelector('button'));
+    expect(screen.getAllByRole('group')).toHaveLength(1);
+    expect(screen.getByRole('group')).toHaveAccessibleName(/blank 1 of 2/);
+    await user.click(screen.getByRole('button', { name: 'ow' }));
+    expect(screen.getByRole('group')).toHaveAccessibleName(/blank 2 of 2/);
+    expect(screen.getByRole('group').querySelector('button')).toHaveFocus();
+    expect(screen.getByRole('group').querySelector('[aria-pressed="true"]')).toBeNull();
+    await user.click(screen.getByRole('group').querySelector('button'));
     await vi.waitFor(() => expect(screen.getByRole('button', { name: /Check your answer/ })).toHaveFocus());
   });
 
-  it('lets the student type a single letter to pick it in the first open blank', async () => {
+  it('lets the student click a blank to go back and change its pick', async () => {
     const user = userEvent.setup();
-    const word = parseWordList('hand-some')[0];
+    setup('cow-boy');
+    await user.click(screen.getByRole('button', { name: 'ou' }));
+    expect(screen.getByRole('group')).toHaveAccessibleName(/blank 2 of 2/);
+    await user.click(screen.getByRole('button', { name: 'Change blank 1' }));
+    expect(screen.getByRole('group')).toHaveAccessibleName(/blank 1 of 2/);
+    expect(screen.getByRole('button', { name: 'ou' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'ow' }));
+    expect(screen.getByRole('button', { name: 'Change blank 1' })).toHaveTextContent('o');
+  });
+
+  it('lets the student type a single letter to pick it in the blank being filled', async () => {
+    const user = userEvent.setup();
+    const word = parseWordList('yel-low')[0];
     const targets = [
-      { start: 1, end: 2, group: 'a', options: ['e', 'a', 'i', 'o'] },
-      { start: 7, end: 8, group: 'e', options: ['u', 'i', 'e', 'o'] }
+      { start: 1, end: 2, group: 'e', options: ['u', 'a', 'e', 'o'] },
+      { start: 4, end: 5, group: 'o', options: ['u', 'a', 'o', 'i'] }
     ];
-    render(<ChoicePicker word={word} targets={targets} groups={[]} onSpeak={() => {}} onResult={() => {}} />);
-    const [first, second] = screen.getAllByRole('group');
-    first.querySelector('button').focus(); // the deck autofocuses the first choice
-    await user.keyboard('a');
-    expect(first.querySelector('[aria-pressed="true"]')?.textContent).toBe('a');
-    expect(second.querySelector('[aria-pressed="true"]')).toBeNull();
+    const onResult = vi.fn();
+    render(<ChoicePicker word={word} targets={targets} groups={[]} onSpeak={() => {}} onResult={onResult} autoFocus />);
     await user.keyboard('e');
-    expect(second.querySelector('[aria-pressed="true"]')?.textContent).toBe('e');
+    expect(screen.getByRole('group')).toHaveAccessibleName(/blank 2 of 2/);
+    await user.keyboard('o');
+    expect(screen.getByRole('group').querySelector('[aria-pressed="true"]')?.textContent).toBe('o');
     expect(screen.getByRole('button', { name: /Check your answer/ })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: /Check your answer/ }));
+    expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ pct: 100 }));
   });
 
   it('grades each group; a partly wrong answer scores the right letters', async () => {
     const user = userEvent.setup();
     const { onResult } = setup('cow-boy');
-    const [first, second] = screen.getAllByRole('group');
-    await user.click(first.querySelectorAll('button')[1]); // ow (right)
-    await user.click(second.querySelectorAll('button')[2]); // oi (wrong, should be oy)
+    await user.click(screen.getByRole('group').querySelectorAll('button')[1]); // ow (right)
+    await user.click(screen.getByRole('group').querySelectorAll('button')[2]); // oi (wrong, should be oy)
     await user.click(screen.getByRole('button', { name: /Check your answer/ }));
     expect(onResult).toHaveBeenCalledWith({
       pct: 50,

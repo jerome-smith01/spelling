@@ -86,11 +86,12 @@ describe('Smart hiding in the deck', () => {
     const onAttempts = vi.fn();
     render(<Harness raw="kit-ten" onAttempts={onAttempts} />);
     expect(screen.queryByLabelText(/Letter \d of word/)).not.toBeInTheDocument();
-    const rows = screen.getAllByRole('group', { name: /Choose the letters for blank/ });
-    expect(rows).toHaveLength(2); // kitten has 6 letters: two blanks
-    for (const row of rows) expect(row.querySelectorAll('button')).toHaveLength(4);
+    // kitten has 6 letters: two blanks, shown one at a time
+    expect(screen.getByRole('group', { name: /Choose the letters for blank 1 of 2/ })).toBeInTheDocument();
     // pick the right letter in each blank (the blanks are 'i' and 'e' for this word)
-    for (const row of rows) {
+    for (const n of [1, 2]) {
+      const row = screen.getByRole('group', { name: new RegExp(`Choose the letters for blank ${n} of 2`) });
+      expect(row.querySelectorAll('button')).toHaveLength(4);
       const buttons = [...row.querySelectorAll('button')].map(b => b.textContent);
       const answer = buttons.find(l => 'kitten'.includes(l) && (l === 'i' || l === 'e'));
       await user.click(row.querySelector(`button[aria-pressed="false"]:nth-child(${buttons.indexOf(answer) + 1})`));

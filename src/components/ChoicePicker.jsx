@@ -15,6 +15,9 @@ export default function ChoicePicker({
   word, targets, groups = [], onSpeak, onSpeakSyllables, onSpeakBoth, autoPlay, onAutoPlayChange, onBack, onSkip, canBack = false, activePlayback, onAttempts, onResult, autoFocus = false, defaultSpeed
 }) {
   const [picks, setPicks] = useState({}); // target index -> chosen group
+  // One blank's choices show at a time (two near-identical rows read as one keyboard).
+  const [active, setActive] = useState(0);
+  const focusRowRef = useRef(false);
   const firstRef = useRef(null);
   const articleRef = useRef(null);
   const speakingNormal = activePlayback?.wordId === word.id && !activePlayback?.isSlow;
@@ -24,27 +27,34 @@ export default function ChoicePicker({
     if (autoFocus) firstRef.current?.focus({ preventScroll: true });
   }, [autoFocus]);
 
+  // After a pick moves on to the next blank, put focus on that blank's first choice.
+  useEffect(() => {
+    if (!focusRowRef.current) return;
+    focusRowRef.current = false;
+    firstRef.current?.focus({ preventScroll: true });
+  }, [active]);
+
   const owner = new Map(); // letter index -> target index
   targets.forEach((t, ti) => { for (let i = t.start; i < t.end; i++) owner.set(i, ti); });
   const allPicked = targets.every((_, ti) => picks[ti]);
 
-  const rows = () => [...(articleRef.current?.querySelectorAll('.choice-row') ?? [])];
-
   const pick = (ti, g) => {
-    setPicks(p => ({ ...p, [ti]: g }));
+    const next = { ...picks, [ti]: g };
+    setPicks(next);
     // Move on to the next open blank (or to Check when every blank is filled), so the
     // student never has to hunt for where to go next.
-    const open = rows().findIndex((_, i) => i !== ti && !picks[i]);
-    if (open >= 0) rows()[open].querySelector('button')?.focus({ preventScroll: true });
+    const order = targets.map((_, i) => (ti + 1 + i) % targets.length);
+    const open = order.find(i => !next[i]);
+    if (open !== undefined) { focusRowRef.current = true; setActive(open); }
     else setTimeout(() => articleRef.current?.querySelector('.btn-check')?.focus({ preventScroll: true }), 0); // after Check enables
   };
 
-  // Typing a letter picks it in the first open blank (the last one once all are filled).
+  const goTo = (ti) => { focusRowRef.current = true; setActive(ti); };
+
+  // Typing a letter picks it in the blank being filled.
   const onKeyDown = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key)) return;
-    const list = rows();
-    const ti = targets.findIndex((_, i) => !picks[i]);
-    const row = list[ti >= 0 ? ti : list.length - 1];
+    const row = articleRef.current?.querySelector('.choice-row');
     const btn = [...(row?.querySelectorAll('button') ?? [])].find(b => b.textContent.toLowerCase() === e.key.toLowerCase());
     if (btn) { e.preventDefault(); btn.click(); }
   };
@@ -106,11 +116,18 @@ export default function ChoicePicker({
                 if (ti === undefined) return <div key={l.index} className="letter-box">{l.char}</div>;
                 const t = targets[ti];
                 const chosen = picks[ti];
-                return (
-                  <div key={l.index} className="letter-box choice-blank" aria-hidden="true">
-                    {chosen ? (chosen[l.index - t.start] || '') : ''}
-                  </div>
-                );
+                const text = chosen ? (chosen[l.index - t.start] || '') : '';
+                const cls = `letter-box choice-blank${ti === active ? ' is-active' : ''}`;
+                // The blank's first box is a button so a student can go back and change a pick.
+                if (l.index === t.start) {
+                  return (
+                    <button key={l.index} type="button" className={cls} onClick={() => goTo(ti)}
+                      aria-label={`${chosen ? 'Change' : 'Go to'} blank ${ti + 1}`}>
+                      {text}
+                    </button>
+                  );
+                }
+                return <div key={l.index} className={cls} aria-hidden="true" onClick={() => goTo(ti)}>{text}</div>;
               })}
             </div>
             {si < word.syllables.length - 1 && <span className="syllable-separator" aria-hidden="true">&bull;</span>}
@@ -122,23 +139,23 @@ export default function ChoicePicker({
         Pick the missing letters
       </p>
 
-      {targets.map((t, ti) => (
-        <div key={ti} className="choice-row" role="group"
-          aria-label={targets.length > 1 ? `Choose the letters for blank ${ti + 1}` : 'Choose the missing letters'}>
-          {(t.options || groups).map((g, gi) => (
+      {targets[active] && (
+        <div key={active} className="choice-row" role="group"
+          aria-label={targets.length > 1 ? `Choose the letters for blank ${active + 1} of ${targets.length}` : 'Choose the missing letters'}>
+          {(targets[active].options || groups).map((g, gi) => (
             <button
               key={g}
-              ref={ti === 0 && gi === 0 ? firstRef : undefined}
+              ref={gi === 0 ? firstRef : undefined}
               type="button"
               className="choice-btn"
-              aria-pressed={picks[ti] === g}
-              onClick={() => pick(ti, g)}
+              aria-pressed={picks[active] === g}
+              onClick={() => pick(active, g)}
             >
               {g}
             </button>
           ))}
         </div>
-      ))}
+      )}
 
       <div className="word-card-footer">
         <div className="deck-actions">

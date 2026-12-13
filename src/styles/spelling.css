@@ -631,6 +631,8 @@
 .deck-level { display: inline-flex; align-items: center; gap: 0.35rem; }
 /* Blank to fill: complete dashed border in the selected (green) color, like the typing blanks */
 .choice-blank { border: 2px dashed var(--selected-color); color: var(--foreground); }
+button.choice-blank { font: inherit; padding: 0; cursor: pointer; }
+.choice-blank.is-active { border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--selected-color) 35%, transparent); }
 .choice-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .choice-btn { min-width: 3.5rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-md); border: 2px solid var(--card-border); background: var(--muted); color: var(--foreground); font-size: 1.25rem; font-weight: 800; font-family: inherit; cursor: pointer; }
 .choice-btn[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--primary-foreground); }
