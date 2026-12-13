@@ -187,7 +187,7 @@ function GameConnectModal({ learner, onClose }) {
       ) : (
         <form onSubmit={connect} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           <p style={{ margin: 0, color: 'var(--muted-foreground)', lineHeight: 1.5 }}>
-            In the game, tap BANK, then CONNECT. Type the 6-digit code it shows.
+            In the game, tap your money, then CONNECT. Type the 6-digit code it shows.
           </p>
           <label className="settings-field" style={{ maxWidth: '16rem' }}>
             Code on the game

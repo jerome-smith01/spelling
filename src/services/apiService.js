@@ -89,6 +89,11 @@ export async function getMe() {
   }
 }
 
+/** Change the signed-in user's screen name. Resolves to { user }; a taken name is an ApiError with status 409. */
+export function updateScreenName(screenName) {
+  return apiFetch('/api/auth/me', { method: 'PATCH', body: { screen_name: screenName } });
+}
+
 export function logout() {
   return apiFetch('/api/auth/logout', { method: 'POST' });
 }

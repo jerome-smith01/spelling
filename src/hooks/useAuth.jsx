@@ -45,14 +45,18 @@ export function AuthProvider({ children }) {
     setState({ status: 'anonymous', user: null });
   }, []);
 
+  // After a change the server already confirmed (a new screen name), show it without a reload.
+  const setUser = useCallback((user) => setState({ status: 'authenticated', user }), []);
+
   const value = useMemo(
     () => ({
       ...state,
       isLoggedIn: state.status === 'authenticated',
       refresh,
-      logout
+      logout,
+      setUser
     }),
-    [state, refresh, logout]
+    [state, refresh, logout, setUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

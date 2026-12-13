@@ -1,6 +1,51 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { ACCOUNT_URL, buildLoginUrl } from '../../services/apiService';
+import { ACCOUNT_URL, buildLoginUrl, updateScreenName, ApiError, NetworkError } from '../../services/apiService';
+import Modal from '../Modal';
+
+const SCREEN_NAME_MAX = 40;
+
+/** Change the signed-in user's screen name. Names are unique: the server answers 409 when it's taken. */
+function ScreenNameModal({ current, onSaved, onClose }) {
+  const [name, setName] = useState(current || '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const data = await updateScreenName(name.trim());
+      onSaved(data.user);
+    } catch (err) {
+      if (err instanceof ApiError) setError(err.message);
+      else if (err instanceof NetworkError) setError('You seem to be offline. Try again when you are back online.');
+      else setError('Please log in again, then try once more.');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal title="Change screen name" onClose={onClose}>
+      <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+        <p style={{ margin: 0, color: 'var(--muted-foreground)', lineHeight: 1.5 }}>
+          This is the name people see. It has to be one nobody else is using.
+        </p>
+        <label className="settings-field">
+          Screen name
+          <input type="text" value={name} maxLength={SCREEN_NAME_MAX} autoComplete="nickname"
+            onChange={(e) => { setName(e.target.value); setError(''); }} />
+        </label>
+        {error && <p role="alert" style={{ margin: 0, color: '#ef4444' }}>{error}</p>}
+        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+          <button type="button" className="btn-secondary-sm" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn-verify" disabled={busy || !name.trim()}>Save</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
 
 const iconProps = {
   width: 16,
@@ -34,8 +79,9 @@ const menuItemStyle = {
  * avatar + name + chevron, with email, Account Settings and Log out.
  */
 export default function UserMenu() {
-  const { status, user, logout } = useAuth();
+  const { status, user, logout, setUser } = useAuth();
   const [open, setOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const wrapRef = useRef(null);
   const menuRef = useRef(null);
   // The button can sit anywhere in the wrapped header: open toward whichever side has room
@@ -179,6 +225,18 @@ export default function UserMenu() {
           <button
             type="button"
             role="menuitem"
+            onClick={() => { setOpen(false); setRenaming(true); }}
+            style={{ ...menuItemStyle, color: 'var(--foreground)' }}
+          >
+            <svg {...iconProps} style={{ opacity: 0.6 }}>
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+            </svg>
+            Change screen name
+          </button>
+          <button
+            type="button"
+            role="menuitem"
             onClick={() => {
               setOpen(false);
               logout();
@@ -193,6 +251,13 @@ export default function UserMenu() {
             Log out
           </button>
         </div>
+      )}
+      {renaming && (
+        <ScreenNameModal
+          current={user.screen_name}
+          onClose={() => setRenaming(false)}
+          onSaved={(saved) => { setUser(saved); setRenaming(false); }}
+        />
       )}
     </div>
   );
