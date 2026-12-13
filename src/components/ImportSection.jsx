@@ -3,7 +3,9 @@ import { parseFocusGroups } from '../utils/smartHide';
 import { useAuth } from '../hooks/useAuth';
 import { buildLoginUrl } from '../services/apiService';
 import { isOneSyllable } from '../utils/syllableDictionary';
-import { wordsNeedingSplit } from '../utils/wordParser';
+import { wordsNeedingSplit, parseWordList } from '../utils/wordParser';
+import { reportSplitCorrections } from '../utils/aiSplitLog';
+import { reportSyllableCorrection } from '../services/flagApi';
 import { autoSplitText } from '../utils/autoSyllables';
 import PhotoImport from './PhotoImport';
 import WordsTextarea from './WordsTextarea';
@@ -55,6 +57,8 @@ export default function ImportSection({
     setSplitNotice('');
     const result = onImport(inputText, { focusGroups: parseFocusGroups(focusText) });
     if (result.success) {
+      // Quietly tell the owner about any AI syllables the user changed (before/after)
+      if (isLoggedIn) reportSplitCorrections(parseWordList(inputText), reportSyllableCorrection);
       onClose(); // Collapse back to toolbar after successful save
     } else {
       setErrorMessage(result.error || 'Failed to import words.');
