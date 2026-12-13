@@ -1,9 +1,9 @@
-# Smart Hiding & AI Integration — Plan (implemented; see `../architecture/05_ai_engine.md` §11)
+# Smart Hiding & AI Integration — Plan (implemented; see `../../architecture/05_ai_engine.md` §11)
 
 ## Goal
 Make practice target the letters a lesson is actually about, and use AI to remove setup work: syllables appear automatically, a photo of the homework becomes a saved list, and students can practice the patterns they struggle with most.
 
-Builds on the progressive flashcard deck (`progressive_flashcard_plan.md`) and the Phase 5 struggle & pattern engine (`../architecture/05_ai_engine.md`). Existing docs are not rewritten; each phase updates its own architecture doc section when built.
+Builds on the progressive flashcard deck (`../progressive_flashcard_plan.md`) and the Phase 5 struggle & pattern engine (`../../architecture/05_ai_engine.md`). Existing docs are not rewritten; each phase updates its own architecture doc section when built.
 
 **Priority: Phase 1 (Smart Hiding) first.** Later phases depend on it but each ships on its own.
 
