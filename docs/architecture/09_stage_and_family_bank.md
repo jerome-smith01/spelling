@@ -50,3 +50,6 @@ Parent screen (Family page, `GameConnectModal`):
 * Success says the game is linked. A wrong code (404), too many tries (429) or a bank outage shows the API's
   sentence and leaves the dialog open to try again.
 * Tests: `src/gameConnect.test.jsx`.
+* Once a game is connected the child's card shows **Connected** and this week's practice in the game
+  (`GameActivityCard`): words, times each day and the share right on the first try. The numbers come from
+  `GET /api/spelling/bank/activity`, which reads the words the game paid into the bank (parents only, like Connect).

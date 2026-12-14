@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
 
-const h = vi.hoisted(() => ({ learners: [], calls: {}, bank: { enabled: true }, pairErr: null }));
+const h = vi.hoisted(() => ({ learners: [], calls: {}, bank: { enabled: true }, pairErr: null, activity: {} }));
 const note = (name, ...a) => { (h.calls[name] ||= []).push(a); };
 const apiErr = (status, message) => { const e = new Error(message); e.name = 'ApiError'; e.status = status; return e; };
 
@@ -22,6 +22,7 @@ vi.mock('./services/familyApi', async (importOriginal) => ({
   listInvites: () => Promise.resolve([]),
   getAccess: () => Promise.resolve([]),
   getBankStatus: () => (h.bank instanceof Error ? Promise.reject(h.bank) : Promise.resolve(h.bank)),
+  getGameActivity: (learnerId) => Promise.resolve(h.activity[learnerId] ?? { linked: false, practice: [] }),
   pairGame: (learnerId, code) => { note('pair', learnerId, code); return h.pairErr ? Promise.reject(h.pairErr) : Promise.resolve({ ok: true }); }
 }));
 
@@ -43,6 +44,7 @@ beforeEach(() => {
   h.learners = [ME, OWN, SHARED_PARENT, TEACHER];
   h.bank = { enabled: true };
   h.pairErr = null;
+  h.activity = {};
   window.matchMedia ||= () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
   vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('[]', { status: 200 }));
 });
@@ -66,6 +68,19 @@ describe('Connect the game (Family Bank)', () => {
     open();
     await cardOf('Maya');
     expect(screen.queryByRole('button', { name: /Connect the game/ })).not.toBeInTheDocument();
+  });
+
+  it('a connected game shows on that child with this week\'s practice; others show nothing', async () => {
+    const at = new Date().toISOString();
+    h.activity = { 'kid-maya': { linked: true, practice: [
+      { word: 'unload', first_try: true, at }, { word: 'unload', first_try: true, at }, { word: 'wheel', first_try: false, at }
+    ] } };
+    open();
+    const card = await within(await cardOf('Maya')).findByRole('region', { name: 'Practice in the game' });
+    expect(card).toHaveTextContent('Connected');
+    expect(card).toHaveTextContent('This week: 2 words, practiced 3 times');
+    expect(card).toHaveTextContent('Right on the first try: 67%');
+    expect(within(await cardOf('Leo')).queryByRole('region', { name: 'Practice in the game' })).not.toBeInTheDocument();
   });
 
   it('takes the 6-digit code, sends it for that child, and says it worked', async () => {

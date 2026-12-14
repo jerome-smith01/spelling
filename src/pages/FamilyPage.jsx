@@ -13,6 +13,7 @@ import { byMostRecent } from '../services/storageService';
 import { dueText } from '../utils/dueText';
 import { GRADES } from './ProfilePage';
 import Modal from '../components/Modal';
+import GameActivityCard from '../components/GameActivityCard';
 
 const card = {
   backgroundColor: 'var(--card-bg)',
@@ -411,6 +412,7 @@ export default function FamilyPage() {
   const [assigning, setAssigning] = useState(null); // the child it was opened from
   const [bankOn, setBankOn] = useState(false);       // Family Bank switched on (stage today; off in production)
   const [connecting, setConnecting] = useState(null); // the child whose game is being connected
+  const [linkTick, setLinkTick] = useState(0);        // bumped when that dialog closes, so the game card looks again
   const [reload, setReload] = useState(0);
   const [sharingTick, setSharingTick] = useState(0);
   const { lists } = useLists();
@@ -545,6 +547,7 @@ export default function FamilyPage() {
                     }}
                   />
                 )}
+                {bankOn && practiceIds.has(k.id) && <GameActivityCard learnerId={k.id} refresh={linkTick} />}
                 <div className="dash-actions">
                   {practiceIds.has(k.id) && (
                     <button type="button" className="btn-verify" onClick={() => practiceAs(k.id)} aria-label={`Practice as ${k.display_name}`}>Practice as</button>
@@ -628,7 +631,7 @@ export default function FamilyPage() {
         <SharingModal learner={sharing.learner} mode={sharing.mode} onClose={() => setSharing(null)} onChanged={async () => { setSharingTick(t => t + 1); await refresh(); }} />
       )}
 
-      {connecting && <GameConnectModal learner={connecting} onClose={() => setConnecting(null)} />}
+      {connecting && <GameConnectModal learner={connecting} onClose={() => { setConnecting(null); setLinkTick(t => t + 1); }} />}
       {assigning && (
         <AssignModal
           kids={kids.filter(k => k.can_assign)}
