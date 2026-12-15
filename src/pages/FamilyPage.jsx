@@ -536,6 +536,11 @@ export default function FamilyPage() {
                   <span>{GRADES.find(g => g.value === k.grade)?.label ?? `Grade ${k.grade}`}</span>
                   {k.role !== 'owner' && <span>{k.kind === 'self' ? 'Student' : 'Shared with you'}</span>}
                 </div>
+                {practiceIds.has(k.id) && (
+                  <button type="button" className="btn-verify child-card-primary" onClick={() => practiceAs(k.id)} aria-label={`Practice as ${k.display_name}`}>
+                    <span aria-hidden="true">▶</span> Practice as {k.display_name}
+                  </button>
+                )}
                 {k.can_view_reports && (
                   <ChildSummary
                     summary={summaries[k.id]}
@@ -545,30 +550,34 @@ export default function FamilyPage() {
                     }}
                   />
                 )}
-                <div className="dash-actions">
-                  {practiceIds.has(k.id) && (
-                    <button type="button" className="btn-verify" onClick={() => practiceAs(k.id)} aria-label={`Practice as ${k.display_name}`}>Practice as</button>
-                  )}
-                  {bankOn && practiceIds.has(k.id) && (
-                    <button type="button" className="btn-secondary-sm" onClick={() => setConnecting(k)} aria-label={`Connect the game for ${k.display_name}`}>Connect game</button>
-                  )}
-                  {k.can_assign && (
-                    <button type="button" className="btn-secondary-sm" onClick={() => setAssigning(k)} aria-label={`Assign a list to ${k.display_name}`}>Assign</button>
-                  )}
-                  {k.can_view_reports && (
-                    <>
-                      <button type="button" className="btn-secondary-sm" onClick={() => viewProgress(k.id)} aria-label={`See ${k.display_name}'s progress`}>Progress</button>
-                      <Link to={`/family/${k.id}/report`} className="btn-secondary-sm" style={{ textDecoration: 'none' }} aria-label={`Report for ${k.display_name}`}>Report</Link>
-                    </>
-                  )}
-                  {k.role === 'owner' && (
-                    <>
-                      <button type="button" className="btn-secondary-sm" onClick={() => setSharing({ learner: k, mode: 'child' })} aria-label={`Share ${k.display_name}`}>Share</button>
-                      <button type="button" className="btn-secondary-sm" onClick={() => setMode({ editing: k })} aria-label={`Edit ${k.display_name}`}>Edit</button>
-                      <button type="button" className="btn-secondary-sm" onClick={() => setRemoving(k)} aria-label={`Delete ${k.display_name}`}>Delete</button>
-                    </>
-                  )}
-                </div>
+                {/* Planned: the "8 words improved this week" line (tap for each word: right on the first try, right on a later try) goes here, under this week's numbers. */}
+                {(k.can_assign || k.can_view_reports) && (
+                  <div className="child-card-row" role="group" aria-label={`Follow ${k.display_name}`}>
+                    {k.can_view_reports && (
+                      <>
+                        <button type="button" className="btn-secondary-sm" onClick={() => viewProgress(k.id)} aria-label={`See ${k.display_name}'s progress`}><span aria-hidden="true">📈</span> Progress</button>
+                        <Link to={`/family/${k.id}/report`} className="btn-secondary-sm" aria-label={`Report for ${k.display_name}`}><span aria-hidden="true">📄</span> Report</Link>
+                      </>
+                    )}
+                    {k.can_assign && (
+                      <button type="button" className="btn-secondary-sm" onClick={() => setAssigning(k)} aria-label={`Assign a list to ${k.display_name}`}><span aria-hidden="true">📋</span> Assign</button>
+                    )}
+                  </div>
+                )}
+                {((bankOn && practiceIds.has(k.id)) || k.role === 'owner') && (
+                  <div className="child-card-manage" role="group" aria-label={`Manage ${k.display_name}`}>
+                    {bankOn && practiceIds.has(k.id) && (
+                      <button type="button" className="link-button" onClick={() => setConnecting(k)} aria-label={`Connect the game for ${k.display_name}`}><span aria-hidden="true">🎮</span> Connect game</button>
+                    )}
+                    {k.role === 'owner' && (
+                      <>
+                        <button type="button" className="link-button" onClick={() => setSharing({ learner: k, mode: 'child' })} aria-label={`Share ${k.display_name}`}><span aria-hidden="true">🔗</span> Share</button>
+                        <button type="button" className="link-button" onClick={() => setMode({ editing: k })} aria-label={`Edit ${k.display_name}`}><span aria-hidden="true">✏️</span> Edit</button>
+                        <button type="button" className="link-button child-card-delete" onClick={() => setRemoving(k)} aria-label={`Delete ${k.display_name}`}><span aria-hidden="true">🗑</span> Delete</button>
+                      </>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </li>

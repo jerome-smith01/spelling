@@ -856,3 +856,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .round-summary > .btn-verify, .round-summary > .btn-secondary-sm { max-width: 30rem; }
 .round-summary .quiz-review { max-width: 36rem; }
 .deck-card-center .round-summary .quiz-letters, .deck-back .quiz-letters { max-width: 100%; }
+
+/* Family page child card: one main button, then follow-along buttons, then a quiet manage row */
+.child-card-primary { width: 100%; min-height: 3rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 1rem; font-weight: 800; }
+.child-card-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 0.5rem; }
+.child-card-row > * { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.5rem; text-decoration: none; font-weight: 700; }
+.child-card-manage { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; padding-top: 0.6rem; border-top: 1px solid var(--card-border); }
+.child-card-manage .link-button { padding: 0; font-size: 0.85rem; text-decoration: none; color: var(--muted-foreground); }
+.child-card-manage .link-button:hover, .child-card-manage .link-button:focus-visible { text-decoration: underline; color: var(--foreground); }
+.child-card-manage .child-card-delete { margin-left: auto; color: #ef4444; }

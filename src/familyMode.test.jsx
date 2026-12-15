@@ -215,6 +215,20 @@ describe('Family page', () => {
     expect(getActiveLearner()).toEqual({ id: 'kid-maya', kid: true });
   });
 
+  it('groups each child card: Practice as first, then follow-along buttons, then the manage row', async () => {
+    open('/family');
+    const maya = await screen.findByRole('listitem', { name: 'Child Maya' });
+    const buttons = within(maya).getAllByRole('button');
+    expect(buttons[0]).toHaveAccessibleName('Practice as Maya');
+    const follow = within(maya).getByRole('group', { name: 'Follow Maya' });
+    expect(within(follow).getByRole('button', { name: "See Maya's progress" })).toBeInTheDocument();
+    expect(within(follow).getByRole('link', { name: 'Report for Maya' })).toBeInTheDocument();
+    const manage = within(maya).getByRole('group', { name: 'Manage Maya' });
+    for (const name of ['Share Maya', 'Edit Maya', 'Delete Maya']) {
+      expect(within(manage).getByRole('button', { name })).toBeInTheDocument();
+    }
+  });
+
   it('adds a child with a name, grade and avatar', async () => {
     const user = userEvent.setup();
     open('/family');

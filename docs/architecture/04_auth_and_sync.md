@@ -41,7 +41,7 @@ Login links go to `/login?redirect=<current path+query+hash>`. The main site val
 | `/progress` | Progress dashboard (`?list=<id>` filters). A child in kid mode sees their own, without the weekly summary, email setting or pattern reports |
 | `/progress/words/:word` | One word: letter-by-letter results and its tip (Phase 5c) |
 | `/who` | "Who's practicing?": children plus a Grown-up tile; choosing a child starts kid mode (family accounts F2) |
-| `/family` | Add / edit / delete children, this week's summary, assign lists, share a child, codes, grown-up PIN (not in kid mode) |
+| `/family` | Add / edit / delete children, this week's summary, assign lists, share a child, codes, grown-up PIN (not in kid mode). Each child card, top to bottom: the **Practice as** button (full width, the one main action), this week's numbers, a row of follow-along buttons (Progress, Report, Assign), then a quiet manage row (Connect game, Share, Edit, and Delete in red at the right) |
 | `/family/:learnerId/report` | Printable report: Download PDF / Download HTML (not in kid mode) |
 | `/join`, `/join/:code` | Enter an invite or class code, see what it does, accept (not in kid mode) |
 | `/classes`, `/classes/:groupId` | A teacher's classes: roster table, who needs a look, class code, assign to class, exports (not in kid mode) |
